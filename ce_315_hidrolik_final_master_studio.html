@@ -1,0 +1,2193 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CE 315 Hidrolik Final Master Studio</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-deep: #040C1A;
+      --bg-mid: #07162B;
+      --bg-card: rgba(11, 29, 54, 0.78);
+      --border-glow: rgba(34, 211, 238, 0.24);
+      --turq: #22D3EE;
+      --sky: #38BDF8;
+      --emerald: #10B981;
+      --amber: #F59E0B;
+      --coral: #EF4444;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: radial-gradient(circle at 18% 12%, #0C213D 0%, #07162B 45%, #040C1A 100%);
+      color: #F1F5F9;
+      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+    .mono { font-family: 'JetBrains Mono', ui-monospace, monospace; }
+    .glass {
+      background: var(--bg-card);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--border-glow);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+    }
+    .glass-soft {
+      background: rgba(7, 22, 43, 0.65);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(56, 189, 248, 0.16);
+    }
+    #aquaCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
+    }
+    .wave-container {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      height: 120px;
+      z-index: 1;
+      pointer-events: none;
+      overflow: hidden;
+      opacity: 0.45;
+    }
+    .wave-svg {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 200%;
+      height: 100%;
+    }
+    .wave-1 { animation: waveDrift 16s linear infinite; }
+    .wave-2 { animation: waveDriftReverse 22s linear infinite; opacity: 0.65; }
+    .waves-paused .wave-1, .waves-paused .wave-2 { animation-play-state: paused; }
+    @keyframes waveDrift {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-50%); }
+    }
+    @keyframes waveDriftReverse {
+      0% { transform: translateX(-50%); }
+      100% { transform: translateX(0); }
+    }
+    .nav-item.active {
+      background: linear-gradient(90deg, rgba(34, 211, 238, 0.22), rgba(56, 189, 248, 0.08));
+      border-color: rgba(34, 211, 238, 0.55);
+      color: #22D3EE;
+      box-shadow: 0 0 18px rgba(34, 211, 238, 0.16);
+    }
+    .btn-turq {
+      background: linear-gradient(135deg, #06B6D4, #0284C7);
+      color: #F8FAFC;
+      transition: transform 0.15s ease, box-shadow 0.2s ease, filter 0.2s ease;
+    }
+    .btn-turq:hover {
+      filter: brightness(1.1);
+      box-shadow: 0 0 20px rgba(34, 211, 238, 0.35);
+      transform: translateY(-1px);
+    }
+    .btn-turq:active { transform: translateY(0); }
+    .tab-btn.active {
+      background: rgba(34, 211, 238, 0.18);
+      border-color: #22D3EE;
+      color: #22D3EE;
+    }
+    .option-btn {
+      transition: all 0.15s ease;
+    }
+    .option-btn:hover:not(:disabled) {
+      border-color: rgba(34, 211, 238, 0.65);
+      background: rgba(34, 211, 238, 0.1);
+    }
+    /* Custom scrollbar */
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: #040C1A; }
+    ::-webkit-scrollbar-thumb { background: rgba(34, 211, 238, 0.3); border-radius: 999px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(34, 211, 238, 0.55); }
+  </style>
+</head>
+<body class="antialiased selection:bg-cyan-400/30 selection:text-cyan-100">
+  <!-- Animated Bioluminescent Aquatic Background -->
+  <canvas id="aquaCanvas"></canvas>
+  <div id="waveWrap" class="wave-container">
+    <svg class="wave-svg wave-1" viewBox="0 0 1440 120" preserveAspectRatio="none">
+      <path fill="rgba(34, 211, 238, 0.18)" d="M0,64 C240,120 480,10 720,64 C960,118 1200,12 1440,64 L1440,120 L0,120 Z"></path>
+    </svg>
+    <svg class="wave-svg wave-2" viewBox="0 0 1440 120" preserveAspectRatio="none">
+      <path fill="rgba(56, 189, 248, 0.14)" d="M0,80 C300,20 600,115 900,60 C1150,15 1300,95 1440,70 L1440,120 L0,120 Z"></path>
+    </svg>
+  </div>
+
+  <!-- App Shell -->
+  <div class="relative z-10 flex min-h-screen">
+    <!-- Desktop Left Navigation Rail -->
+    <aside id="sidebar" class="hidden lg:flex lg:flex-col lg:w-72 lg:fixed lg:inset-y-0 glass border-r border-cyan-400/20 p-4 z-30">
+      <div class="flex items-center gap-3 px-2 py-3 border-b border-cyan-400/15">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-cyan-400 to-blue-600 flex items-center justify-center font-extrabold text-slate-950 text-lg shadow-lg shadow-cyan-500/25">
+          H₂O
+        </div>
+        <div>
+          <div class="font-extrabold text-sm tracking-wide text-cyan-300">CE 315 HİDROLİK</div>
+          <div class="text-xs text-slate-400">Final Exam Master Studio</div>
+        </div>
+      </div>
+
+      <!-- Mini Stats -->
+      <div class="grid grid-cols-3 gap-2 my-3">
+        <div class="glass-soft rounded-xl p-2 text-center">
+          <div class="text-[10px] uppercase text-slate-400">XP</div>
+          <div id="sideXP" class="font-bold text-cyan-300 text-sm mono">0</div>
+        </div>
+        <div class="glass-soft rounded-xl p-2 text-center">
+          <div class="text-[10px] uppercase text-slate-400">Seri</div>
+          <div id="sideStreak" class="font-bold text-amber-400 text-sm mono">0🔥</div>
+        </div>
+        <div class="glass-soft rounded-xl p-2 text-center">
+          <div class="text-[10px] uppercase text-slate-400">Hazırlık</div>
+          <div id="sidePct" class="font-bold text-emerald-400 text-sm mono">0%</div>
+        </div>
+      </div>
+
+      <nav id="desktopNav" class="flex-1 space-y-1.5 overflow-y-auto pr-1"></nav>
+
+      <div class="pt-3 mt-3 border-t border-cyan-400/15 space-y-2">
+        <button onclick="downloadSelfHTML()" class="w-full py-2.5 px-3 rounded-xl text-xs font-semibold bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-400/35 text-cyan-200 transition flex items-center justify-center gap-2">
+          <span>⬇️</span> Tek Dosya İndir (index.html)
+        </button>
+        <div class="flex gap-2">
+          <button id="bgToggleSide" onclick="toggleBgAnim()" class="flex-1 py-2 px-2 rounded-xl text-xs font-medium bg-slate-800/70 hover:bg-slate-700/70 border border-slate-700 text-slate-300 transition">
+            🌊 Animasyon: Açık
+          </button>
+          <button onclick="openResetModal()" class="py-2 px-3 rounded-xl text-xs font-medium bg-red-500/15 hover:bg-red-500/25 border border-red-500/30 text-red-300 transition">
+            Sıfırla
+          </button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <div class="flex-1 lg:pl-72 flex flex-col min-w-0">
+      <!-- Top Bar (Mobile + Desktop) -->
+      <header class="sticky top-0 z-20 glass border-b border-cyan-400/20 px-4 py-3 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3 min-w-0">
+          <button onclick="toggleMobileMenu()" class="lg:hidden p-2 rounded-xl bg-cyan-500/15 border border-cyan-400/30 text-cyan-300">
+            ☰
+          </button>
+          <div class="truncate">
+            <h1 id="topTitle" class="font-bold text-base sm:text-lg text-slate-100 truncate">Komuta Merkezi</h1>
+            <p id="topSubtitle" class="text-xs text-slate-400 truncate">CE 315 Hydraulic Engineering I — Final Hazırlık</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <span class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-cyan-500/15 border border-cyan-400/30 text-cyan-300 mono">
+            XP: <span id="topXP">0</span>
+          </span>
+          <span class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-full text-xs font-semibold bg-amber-500/15 border border-amber-400/30 text-amber-300 mono">
+            <span id="topStreak">0</span>🔥
+          </span>
+          <button onclick="toggleBgAnim()" class="lg:hidden p-2 rounded-xl bg-slate-800/70 border border-slate-700 text-xs text-slate-200" title="Arka Plan Animasyonu">🌊</button>
+          <button onclick="downloadSelfHTML()" class="lg:hidden p-2 rounded-xl bg-cyan-500/15 border border-cyan-400/30 text-xs text-cyan-200" title="index.html İndir">⬇️</button>
+        </div>
+      </header>
+
+      <!-- Mobile Nav Drawer -->
+      <div id="mobileDrawer" class="hidden fixed inset-0 z-40 lg:hidden">
+        <div onclick="toggleMobileMenu()" class="absolute inset-0 bg-slate-950/75 backdrop-blur-sm"></div>
+        <div class="relative w-72 max-w-[85vw] h-full glass p-4 flex flex-col">
+          <div class="flex items-center justify-between pb-3 mb-3 border-b border-cyan-400/20">
+            <span class="font-extrabold text-cyan-300">CE 315 MENÜ</span>
+            <button onclick="toggleMobileMenu()" class="p-1.5 rounded-lg bg-slate-800 text-slate-300">✕</button>
+          </div>
+          <nav id="mobileNav" class="flex-1 space-y-1.5 overflow-y-auto"></nav>
+          <div class="pt-3 mt-3 border-t border-cyan-400/20 flex gap-2">
+            <button onclick="downloadSelfHTML()" class="flex-1 py-2 rounded-xl text-xs font-semibold bg-cyan-500/20 border border-cyan-400/40 text-cyan-200">⬇️ index.html</button>
+            <button onclick="openResetModal()" class="py-2 px-3 rounded-xl text-xs font-semibold bg-red-500/20 border border-red-500/40 text-red-300">Sıfırla</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Dynamic Section Container -->
+      <main id="mainContent" class="flex-1 p-4 sm:p-6 lg:p-8 max-w-6xl w-full mx-auto pb-24"></main>
+    </div>
+  </div>
+
+  <!-- Custom Modal (No alert/confirm) -->
+  <div id="customModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4">
+    <div onclick="closeModal()" class="absolute inset-0 bg-slate-950/80 backdrop-blur-sm"></div>
+    <div class="relative glass rounded-2xl p-6 max-w-md w-full border border-cyan-400/35">
+      <h3 id="modalTitle" class="text-lg font-bold text-cyan-300 mb-2">Onay</h3>
+      <p id="modalBody" class="text-sm text-slate-300 mb-5"></p>
+      <div class="flex justify-end gap-2">
+        <button onclick="closeModal()" class="px-4 py-2 rounded-xl text-sm bg-slate-800 hover:bg-slate-700 text-slate-200">Vazgeç</button>
+        <button id="modalConfirmBtn" class="px-4 py-2 rounded-xl text-sm font-semibold bg-red-500 hover:bg-red-600 text-white">Onayla</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden glass px-4 py-3 rounded-xl border border-cyan-400/40 text-sm font-medium text-cyan-100 shadow-xl"></div>
+
+<script>
+/* ============================================================================
+   1. STATE & PERSISTENCE
+   ============================================================================ */
+const STORAGE_KEY = 'ce315_master_studio_v1';
+
+const DEFAULT_STATE = {
+  xp: 0,
+  streak: 0,
+  activeSection: 0,
+  derivDone: {},     // id -> true
+  seqDone: {},       // id -> true
+  blankDone: {},     // id -> true
+  tfDone: {},        // id -> boolean (correct)
+  ps3Done: {},       // id -> true
+  kahootDone: {},    // id -> boolean (correct)
+  bossDone: {},      // id -> boolean (correct)
+  wrongBank: [],     // [{ source: 'kahoot'|'boss'|'tf', id: number }]
+  bgAnim: true
+};
+
+let state = loadState();
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return JSON.parse(JSON.stringify(DEFAULT_STATE));
+    return { ...JSON.parse(JSON.stringify(DEFAULT_STATE)), ...JSON.parse(raw) };
+  } catch (e) {
+    return JSON.parse(JSON.stringify(DEFAULT_STATE));
+  }
+}
+
+function saveState() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  } catch (e) {}
+  updateHeaderStats();
+}
+
+function addXP(amount, isCorrect = true) {
+  if (isCorrect) {
+    state.xp += amount;
+    state.streak += 1;
+  } else {
+    state.streak = 0;
+  }
+  saveState();
+}
+
+function addToWrongBank(source, id) {
+  if (!state.wrongBank.some(x => x.source === source && x.id === id)) {
+    state.wrongBank.push({ source, id });
+    saveState();
+  }
+}
+
+function removeFromWrongBank(source, id) {
+  state.wrongBank = state.wrongBank.filter(x => !(x.source === source && x.id === id));
+  saveState();
+}
+
+function showToast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.remove('hidden');
+  clearTimeout(window._toastTimer);
+  window._toastTimer = setTimeout(() => el.classList.add('hidden'), 2600);
+}
+
+/* ============================================================================
+   2. DATA BANKS (DERIVATIONS, PLAYBOOK, SEQUENCES, BLANKS, T/F, PS-3, KAHOOT, BOSS)
+   ============================================================================ */
+
+const SECTIONS = [
+  { id: 0, icon: '🧭', name: 'Komuta Merkezi', sub: 'Genel Durum, Yanlışlarım & Sınav Kontrol Listesi' },
+  { id: 1, icon: '🧪', name: 'Formül Türetme', sub: 'Sıfırdan 10 İnteraktif Cebirsel Türetim' },
+  { id: 2, icon: '🗺️', name: 'Yaklaşım Playbook', sub: 'Karar Matrisi & Adım Sıralama (Sequence)' },
+  { id: 3, icon: '⚡', name: 'Aktif Ezber Arenası', sub: '20 Boşluk Doldurma & 24 Tuzaklı Doğru-Yanlış' },
+  { id: 4, icon: '🎛️', name: 'PS-3 & Görsel Lab', sub: 'PS-3 Simülatör, Daxi Ans & Canlı y–E Grafiği' },
+  { id: 5, icon: '🎯', name: 'Birebir Kahoot (21)', sub: 'Orijinal 21 Hoca Quiz Sorusu (Aynen Çıkacaklar)' },
+  { id: 6, icon: '🔥', name: 'BOSS Bankası (32)', sub: 'Dünyanın En Zor Lab & Açık Kanal Soruları' }
+];
+
+/* --- SECTION 1: 10 INTERACTIVE DERIVATIONS --- */
+const DERIVATIONS = [
+  {
+    id: 1,
+    title: '1. Üniform Akım Kuvvet Dengesi → Chezy → Manning',
+    tag: 'Open Channel Temel',
+    goal: 'Kontrol hacmi kuvvet dengesinden başlayıp Chezy ve Manning denklemlerini sıfırdan türet.',
+    steps: [
+      {
+        prompt: 'Üniform akımda L uzunluğundaki kontrol hacminde ağırlığın akış yönündeki bileşeni (γ A L S₀) ne ile dengelenir?',
+        hint: 'Çeper temas alanı P·L ile kayma gerilmesi τ₀ çarpımı.',
+        options: ['τ₀ · P · L = γ · A · L · S₀', 'τ₀ · A = γ · P · S₀', 'P · V² = γ · A · S₀'],
+        correct: 0,
+        result: 'τ₀ · P · L = γ · A · L · S₀  ⇒  L sadeleşir, R = A/P yazılırsa:  τ₀ = γ · R · S₀'
+      },
+      {
+        prompt: 'Kayma gerilmesi sürtünme faktörü f cinsinden τ₀ = ½ ρ V² f yazılıp τ₀ = ρ g R S₀ ile eşitlenirse V ne çıkar?',
+        hint: 'ρ sadeleşir, V² = (2g/f)·R·S₀ olur.',
+        options: ['V = √(f / 2g) · √(R S₀)', 'V = √(2g / f) · √(R S₀)', 'V = (2g / f) · R · S₀'],
+        correct: 1,
+        result: 'V = √(2g/f) · √(R S₀)  ⇒  C = √(2g/f) denirse Chezy:  V = C √(R S₀)'
+      },
+      {
+        prompt: 'SI birim sisteminde Manning’in Chezy katsayısı C için önerdiği bağıntı hangisidir?',
+        hint: 'R üssü 1/6 ve paydada pürüzlülük n vardır.',
+        options: ['C = n · R^(1/6)', 'C = (1/n) · R^(1/6)', 'C = (1/n) · R^(2/3)'],
+        correct: 1,
+        result: 'C = (1/n) R^(1/6)  ⇒  V = (1/n) R^(1/6) · R^(1/2) S₀^(1/2) = (1/n) R^(2/3) S₀^(1/2)'
+      },
+      {
+        prompt: 'Süreklilik Q = A·V ile birleştirildiğinde SI için Manning debi denklemi ne olur?',
+        hint: 'V ifadesini kesit alanı A ile çarp.',
+        options: ['Q = (1/n) A R^(2/3) S₀^(1/2)', 'Q = (1/n) P R^(2/3) S₀^(1/2)', 'Q = n A R^(1/2) S₀^(2/3)'],
+        correct: 0,
+        result: 'Q = (1/n) A R^(2/3) S₀^(1/2)  (BG/ft sisteminde 1 yerine m = 1.49 yazılır!)'
+      }
+    ]
+  },
+  {
+    id: 2,
+    title: '2. Froude Sayısı → Genel Kritik Akım Denklemi',
+    tag: 'Tüm Kesitler',
+    goal: 'Boyutsuz Froude tanımından yamuk, üçgen ve dikdörtgen dahil TÜM kesitlerde geçerli kritik akım denklemini çıkar.',
+    steps: [
+      {
+        prompt: 'Açık kanalda Froude sayısı Fr = V / c formülünde yerçekimi dalga hızı c nedir?',
+        hint: 'Hidrolik derinlik D_h = A / T kullanılır (R değil!).',
+        options: ['c = √(g · R)', 'c = √(g · D_h) = √(g · A / T)', 'c = √(K / ρ)'],
+        correct: 1,
+        result: 'Fr = V / √(g · A / T)'
+      },
+      {
+        prompt: 'V = Q / A yazılıp iki tarafın karesi alınırsa Fr² neye eşit olur?',
+        hint: 'Payda A² · (A/T) = A³/T olur; T yukarı çıkar.',
+        options: ['Fr² = Q² T / (g A³)', 'Fr² = Q² A / (g T³)', 'Fr² = Q² / (g A² T)'],
+        correct: 0,
+        result: 'Fr² = (Q² · T) / (g · A³)'
+      },
+      {
+        prompt: 'Kritik akım koşulu Fr = 1 uygulandığında tüm kesitler için genel kritik denklem nedir?',
+        hint: 'Kritik değerlere c indisi koy.',
+        options: ['Q² T_c / (g A_c³) = 1', 'Q T_c / (g A_c²) = 1', 'Q² P_c / (g A_c³) = 1'],
+        correct: 0,
+        result: 'GENEL KRİTİK DENKLEM:  (Q² · T_c) / (g · A_c³) = 1'
+      }
+    ]
+  },
+  {
+    id: 3,
+    title: '3. Dikdörtgen Kanal Kritik Akım Kestirmeleri (Tek Kökten 3 Formül)',
+    tag: 'Dikdörtgen Kısa Yol',
+    goal: 'Sadece Fr = 1 yazarak V_c, y_c ve E_min = 1.5 y_c kestirmelerini 3 adımda üret.',
+    steps: [
+      {
+        prompt: 'Dikdörtgen kanalda D_h = y olduğu için Fr = V_c / √(g y_c) = 1 eşitliğinden V_c² ne çıkar?',
+        hint: 'İki tarafın karesini al.',
+        options: ['V_c² = 2 g y_c', 'V_c² = g y_c', 'V_c² = g / y_c'],
+        correct: 1,
+        result: '1. Kestirme:  V_c = √(g · y_c)  ⇒  V_c² = g · y_c'
+      },
+      {
+        prompt: 'Birim debi q = V_c · y_c olduğundan V_c = q / y_c yazıp V_c² = g y_c içine koyarsak y_c ne olur?',
+        hint: 'q² / y_c² = g y_c ⇒ y_c³ = q² / g.',
+        options: ['y_c = (q² / g)^(1/3)', 'y_c = (q / g)^(1/2)', 'y_c = (q² / 2g)^(1/3)'],
+        correct: 0,
+        result: '2. Kestirme:  y_c = (q² / g)^(1/3)   (Sadece dikdörtgen kanalda!)'
+      },
+      {
+        prompt: 'Özgül enerji E_min = y_c + V_c² / (2g) denkleminde V_c² = g y_c yazılırsa E_min ne çıkar?',
+        hint: 'g’ler sadeleşir: y_c + (1/2) y_c.',
+        options: ['E_min = 2 y_c', 'E_min = (3/2) y_c = 1.5 y_c', 'E_min = (4/3) y_c'],
+        correct: 1,
+        result: '3. Kestirme:  E_min = (3/2) y_c = 1.5 y_c'
+      }
+    ]
+  },
+  {
+    id: 4,
+    title: '4. Özgül Enerji Minimumunun Fr = 1 İspatı (Türev)',
+    tag: 'Matematiksel Kök',
+    goal: 'y–E eğrisinin en sol burnunun (E_min) neden tam olarak Fr = 1 noktası olduğunu türevle ispatla.',
+    steps: [
+      {
+        prompt: 'Sabit debi Q için özgül enerji E = y + Q² / (2g A²) ifadesinin y’ye göre türevi alınırken dA/dy neye eşittir?',
+        hint: 'Su derinliği dy artınca alan üst genişlik T × dy kadar artar.',
+        options: ['dA / dy = P', 'dA / dy = T', 'dA / dy = R'],
+        correct: 1,
+        result: 'dA / dy = T (serbest su yüzeyi üst genişliği)'
+      },
+      {
+        prompt: 'dE/dy = 1 + (Q²/2g) · (-2 A⁻³) · (dA/dy) = 0 sadeleştirildiğinde hangi denklem kalır?',
+        hint: '-2 ile paydadaki 2 birbirini götürür.',
+        options: ['1 - (Q² T) / (g A³) = 0', '1 - (Q² T) / (2g A²) = 0', '1 + (Q² T) / (g A³) = 0'],
+        correct: 0,
+        result: '1 - (Q² T)/(g A³) = 0  ⇒  Fr² = 1  ⇒  Fr = 1 (Özgül enerji minimumu = Kritik akım!)'
+      }
+    ]
+  },
+  {
+    id: 5,
+    title: '5. Tümsek (Hump) & Boğulma (Choking) Denklemleri',
+    tag: 'PS-3 Soru 3',
+    goal: 'Sabit genişlikli kanalda taban tümseği e konduğunda enerji dengesi ve boğulma sınırını türet.',
+    steps: [
+      {
+        prompt: 'Kayıpsız akımda taban e kadar yükseldiğinde tümsek tepesindeki özgül enerji E₁ ne olur?',
+        hint: 'EGL sabit kalır, taban e kadar yukarı çıkar.',
+        options: ['E₁ = E₀ + e', 'E₁ = E₀ - e', 'E₁ = E₀ · e'],
+        correct: 1,
+        result: 'E₀ = E₁ + e  ⇒  E₁ = E₀ - e  (Yük kaybı h_L varsa: E₁ = E₀ - e - h_L)'
+      },
+      {
+        prompt: 'Akımı bozmadan (boğulma olmadan) koyulabilecek maksimum tümsek yüksekliği e_max nedir?',
+        hint: 'E₁ en fazla E_min değerine kadar düşebilir.',
+        options: ['e_max = E₀ - E_min', 'e_max = E₀ - y_c', 'e_max = E_min - E₀'],
+        correct: 0,
+        result: 'e_max = E₀ - E_min  (Bu sınırda tepede y₁ = y_c olur)'
+      },
+      {
+        prompt: 'Eğer e > e_max (boğulma / choking) olursa memba derinliği yükselir. Yeni memba enerjisi E₀′ ne olur?',
+        hint: 'Tepede minimum enerji E_min yakalanacak kadar birikir.',
+        options: ['E₀′ = E₀ + e', 'E₀′ = E_min + e', 'E₀′ = E_min - e'],
+        correct: 1,
+        result: 'BOĞULMA DENKLEMİ:  E₀′ = E_min + e  ⇒  E₀′ = y₀′ + q² / (2g (y₀′)²)'
+      }
+    ]
+  },
+  {
+    id: 6,
+    title: '6. Kanal Daralması (Contraction) & Minimum Genişlik B_min',
+    tag: 'PS-3 Soru 4',
+    goal: 'Düz tabanlı bir kanalda yan duvarlar daraltıldığında boğulma sınırı B_min formülünü adım adım kur.',
+    steps: [
+      {
+        prompt: 'Taban düz (e = 0) ve kayıp ihmal edilirse daralma boyunca hangi büyüklük sabit kalır?',
+        hint: 'Birim debi q = Q/B artar ama taban kotu değişmez.',
+        options: ['Birim debi q sabit kalır', 'Özgül enerji E₀ = E₁ sabit kalır', 'Derinlik y₀ = y₁ sabit kalır'],
+        correct: 1,
+        result: 'E₀ = E₁ sabit! Genişlik B₁ küçüldükçe q₁ = Q/B₁ artar ve y–E eğrisi sağa-yukarı kayar.'
+      },
+      {
+        prompt: 'Boğulma sınırında (B_min) eldeki E₀ enerjisi boğazın minimum enerjisine (E_min,1 = 1.5 y_c,1) eşitlenir. y_c,1 nedir?',
+        hint: 'E₀ = (3/2) y_c,1 denkleminden y_c,1 çek.',
+        options: ['y_c,1 = (2/3) E₀', 'y_c,1 = (3/2) E₀', 'y_c,1 = 0.5 E₀'],
+        correct: 0,
+        result: 'y_c,1 = (2/3) E₀  ve  V_c,1 = √(g · y_c,1)'
+      },
+      {
+        prompt: 'Süreklilik Q = V_c,1 · y_c,1 · B_min denkleminden B_min nasıl çekilir?',
+        hint: 'B_min yalnız bırakılır.',
+        options: ['B_min = Q / (V_c,1 · y_c,1)', 'B_min = Q · V_c,1 / y_c,1', 'B_min = q₀ / y_c,1'],
+        correct: 0,
+        result: 'B_min = Q / (V_c,1 · y_c,1)   (PS-3 Soru 4: B_min = 60 / (4.57 × 2.13) = 6.16 m)'
+      }
+    ]
+  },
+  {
+    id: 7,
+    title: '7. Hidrolik Sıçrama, GVF & Direct Step Method',
+    tag: 'GVF & Jump',
+    goal: 'Hidrolik sıçrama eşlenik derinliklerini, enerji kaybını ve Direct Step mesafe formülünü oluştur.',
+    steps: [
+      {
+        prompt: 'Hidrolik sıçramada yüksek türbülans enerji kaybı olduğu için hangi korunum yasası kullanılır?',
+        hint: 'Bernoulli değil, kuvvet–momentum dengesi.',
+        options: ['Enerji korunumu (Bernoulli)', 'Momentum korunumu', 'Yalnızca Manning denklemi'],
+        correct: 1,
+        result: 'Momentumdan:  y₂ / y₁ = ½ [√(1 + 8 Fr₁²) - 1]   ve   ΔE_L = (y₂ - y₁)³ / (4 y₁ y₂)'
+      },
+      {
+        prompt: 'Yavaş değişen akımda (GVF) derinlik değişim diferansiyel denklemi dy/dx nedir?',
+        hint: 'Üniformda S₀ = S_f ⇒ dy/dx = 0; kritikte Fr = 1 ⇒ dy/dx → ∞.',
+        options: ['dy/dx = (S₀ - S_f) / (1 - Fr²)', 'dy/dx = (1 - Fr²) / (S₀ - S_f)', 'dy/dx = (S₀ + S_f) · Fr²'],
+        correct: 0,
+        result: 'dy/dx = (S₀ - S_f) / (1 - Fr²)'
+      },
+      {
+        prompt: 'Direct Step Method’da iki kesit arasındaki Δx mesafesi nasıl hesaplanır?',
+        hint: 'dE/dx = S₀ - S_e ifadesinin sonlu fark hali.',
+        options: ['Δx = (E₂ - E₁) / (S₀ - S_e,ort)', 'Δx = (S₀ - S_e,ort) / (E₂ - E₁)', 'Δx = (y₂ - y₁) / S₀'],
+        correct: 0,
+        result: 'Δx = ΔE / (S₀ - S_e,ort)   (SI: m = 1, g = 9.81 | BG/ft: m = 1.49, g = 32.17)'
+      }
+    ]
+  },
+  {
+    id: 8,
+    title: '8. Kesit Geometrileri & En Uygun Hidrolik Kesit',
+    tag: 'Geometri & Optimizasyon',
+    goal: 'Yamuk ve üçgen kesit formüllerini ve minimum sürtünme veren Best Hydraulic Section şartlarını kur.',
+    steps: [
+      {
+        prompt: 'Tabanı b, yan şev eğimi 1V:zH olan yamuk (trapez) kesitte Alan (A) ve Üst Genişlik (T) nedir?',
+        hint: 'Her iki yan şev yatayda z·y açılır.',
+        options: ['A = (b + zy)y,  T = b + 2zy', 'A = (b + 2zy)y,  T = b + zy', 'A = by + z²y,  T = b + z'],
+        correct: 0,
+        result: 'Yamuk: A = (b + zy)y,  P = b + 2y√(1 + z²),  T = b + 2zy'
+      },
+      {
+        prompt: 'Üçgen kesitte (b = 0) hidrolik derinlik D_h = A / T daima neye eşittir?',
+        hint: 'A = z y² ve T = 2 z y oranla.',
+        options: ['D_h = y', 'D_h = y / 2', 'D_h = 2y'],
+        correct: 1,
+        result: 'Üçgen: A = zy², T = 2zy  ⇒  D_h = A/T = y / 2  (z’den bağımsız!)'
+      },
+      {
+        prompt: 'Minimum ıslak çevre (Best Hydraulic Section) veren boyut oranları hangisinde doğrudur?',
+        hint: 'Dikdörtgende b = 2y, üçgende 90° tepe açısı.',
+        options: ['Dikdörtgen: b=2y (R=y/2) | Yamuk: 60° yarım altıgen | Üçgen: 90° (z=1)', 'Dikdörtgen: b=y (R=y/3) | Yamuk: 45° | Üçgen: 60°', 'Dikdörtgen: b=4y | Yamuk: 30° | Üçgen: 120°'],
+        correct: 0,
+        result: 'En Uygun Kesitler: Dikdörtgen b=2y (R=y/2), Yamuk 60° (R=y/2), Üçgen 90° (z=1)'
+      }
+    ]
+  },
+  {
+    id: 9,
+    title: '9. Lab 1 — Metasentr Yüksekliği (GM ve BM)',
+    tag: 'Lab 1: H2 Pontoon',
+    goal: 'Yüzen duba deneyindeki hem deneysel GM hem teorik BM formüllerini türet.',
+    steps: [
+      {
+        prompt: 'Ağırlığı ω olan jockey yatayda δx₁ kaydırıldığında toplam ağırlığı W olan dubanın ağırlık merkezi GG₁ ne kadar kayar?',
+        hint: 'Moment dengesi: ω·δx₁ = W·GG₁ ve geometri: GG₁ = GM·δθ.',
+        options: ['GM = (ω / W) · (dx₁ / dθ)', 'GM = (W / ω) · (dx₁ / dθ)', 'GM = (ω / W) · (dθ / dx₁)'],
+        correct: 0,
+        result: 'Deneysel:  GM = (ω / W) · (dx₁ / dθ)   (Dikkat: θ radyan cinsinden!)'
+      },
+      {
+        prompt: 'Düzeltici kaldırma momenti w·V·BB₁ = w·δθ·∫x²ds eşitliğinde BB₁ = BM·δθ yazılırsa BM ne çıkar?',
+        hint: 'I = ∫x²ds su hattı alan atalet momentidir.',
+        options: ['BM = V / I', 'BM = I / V', 'BM = I · V'],
+        correct: 1,
+        result: 'Teorik:  BM = I / V   (Dikdörtgen duba: I = LD³/12, CB = V/(2LD), CM = CG + GM)'
+      }
+    ]
+  },
+  {
+    id: 10,
+    title: '10. Lab 3 & Lab 4 — Water Hammer, Surge & Pompa/Türbin',
+    tag: 'Lab 3 & Lab 4',
+    goal: 'Koç darbesi, denge bacası salınımı ve pompa/türbin güç-verim denklemlerini birleştir.',
+    steps: [
+      {
+        prompt: 'Ani vana kapamasında momentum ve süreklilikten çıkan Joukowsky basınç artışı Δp ve efektif modül K′ nedir?',
+        hint: 'Boru esnekliği 1/K′ = 1/K + D/(tE) ile katılır.',
+        options: ['Δp = ρ a V  ve  1/K′ = 1/K + D/(tE)', 'Δp = ½ ρ V²  ve  K′ = K + D/(tE)', 'Δp = ρ g a  ve  1/K′ = 1/K - D/(tE)'],
+        correct: 0,
+        result: 'Water Hammer:  Δp = ρ a V,  Δh = a V / g,  a = √(K′/ρ)'
+      },
+      {
+        prompt: 'Denge bacası (Pipe Surge) salınım periyodu T ve sürtünmesiz genlik (R = A_S / A_P) nedir?',
+        hint: 'T debiden (V) bağımsızdır; genlik V ile doğru orantılıdır.',
+        options: ['T = 2π√(LR/g)  ve  Amp = V√(L/(gR))', 'T = 2π√(g/(LR))  ve  Amp = V√(LR/g)', 'T = 2πV√(L/g)  ve  Amp = R√(L/g)'],
+        correct: 0,
+        result: 'Pipe Surge:  T = 2π√(LR/g),  Amp = V√(L/(gR))'
+      },
+      {
+        prompt: 'Santrifüj pompa (H = p₄ - p₂) ve su türbini (çıkış atmosferik) verim formülleri hangisidir?',
+        hint: 'Pompada çıkış hidrolik/giriş mil; türbinde çıkış mil/giriş hidrolik.',
+        options: ['η_P = (H Q_v)/W_D  ve  η_T = W_TS/(p₄ Q_v)', 'η_P = W_D/(H Q_v)  ve  η_T = (p₄ Q_v)/W_TS', 'η_P = (p₄ Q_v)/W_D  ve  η_T = W_TS/(H Q_v)'],
+        correct: 0,
+        result: 'Pompa: η_P = W_P/W_D (W_P = (p₄-p₂)Q_v) | Türbin: η_T = W_TS/W_TH (W_TH = p₄ Q_v)'
+      }
+    ]
+  }
+];
+
+/* --- SECTION 2: DECISION PLAYBOOK & SEQUENCE BUILDER --- */
+const PLAYBOOK_CARDS = [
+  {
+    cat: 'open',
+    title: 'Derinlik Verilmiş → Debi & Rejim (PS-3 Q1a)',
+    given: 'Kesit boyutları, n, S₀ ve normal derinlik d_n',
+    firstMove: 'd_n ile A, P, R hesapla → Manning ile Q’yu bul → Fr = 1 ile y_c’yi bul → d_n ile y_c’yi kıyasla.',
+    trap: 'd_n > y_c ⇒ Subcritical; d_n < y_c ⇒ Supercritical. Asla ters yazma!',
+    formula: 'Q = (1/n) A R^(2/3) S₀^(1/2)  |  Q² T_c / (g A_c³) = 1'
+  },
+  {
+    cat: 'open',
+    title: 'Debi Verilmiş → Sadece Rejim (PS-3 Q1b Kısa Yolu)',
+    given: 'Kesit boyutları, n, S₀ ve debi Q (d_n YOK!)',
+    firstMove: 'd_n için deneme-yanılma YAPMA! Q’dan y_c, A_c, R_c bul → Manning’e koyup S_c’yi tek işlemde çek.',
+    trap: 'S₀ < S_c ise kanal YATIK (Mild) ⇒ SUBCRITICAL! S₀ > S_c ise DİK (Steep) ⇒ SUPERCRITICAL!',
+    formula: 'S_c = [ (n Q) / (A_c R_c^(2/3)) ]²'
+  },
+  {
+    cat: 'open',
+    title: 'Eğim Değişimi & Su Yüzü Profili (PS-3 Q2)',
+    given: 'Ardışık iki eğim S₀1 ve S₀2, sabit Q ve kesit',
+    firstMove: 'd_n1, d_n2 ve ORTAK y_c’yi bul (y_c eğime bağlı değildir!). Taban + y_c + d_n çizgilerini çiz.',
+    trap: 'Subcritical’da değişim B’den ÖNCE; Supercritical’da B’den SONRA! Steep → Mild geçişinde KESİN Hidrolik Sıçrama vardır.',
+    formula: 'M1/M2/M3 (d_n > y_c) | S1/S2/S3 (d_n < y_c) | C1/C3 (d_n = y_c)'
+  },
+  {
+    cat: 'open',
+    title: 'Tabanda Tümsek / Hump & Boğulma (PS-3 Q3)',
+    given: 'y₀, V₀ (genişlik verilmeyebilir!) ve tümsek yüksekliği e',
+    firstMove: 'q = V₀ y₀, E₀ = y₀ + V₀²/(2g), y_c = (q²/g)^(1/3), E_min = 1.5 y_c ve e_max = E₀ - E_min hesapla.',
+    trap: 'Önce boğulma kontrolü yap! e ≤ e_max ise E₁ = E₀ - e (subcritical’da su yüzeyi ÇÖKER!). e > e_max ise E₀′ = E_min + e çöz. Kübikte Daxi Ans ile y > y_c kökü seç!',
+    formula: 'E₁ = y₁ + q²/(2g y₁²)  |  e_max = E₀ - 1.5 y_c'
+  },
+  {
+    cat: 'open',
+    title: 'Kanal Daralması / Contraction (PS-3 Q4)',
+    given: 'B₀, y₀, V₀ ve daralan genişlik B₁ veya B_min sorusu',
+    firstMove: 'Taban düz olduğu için E₀ = E₁ SABİT! Boğulma sınırında y_c,1 = (2/3) E₀ → V_c,1 = √(g y_c,1) → B_min = Q/(V_c,1 y_c,1).',
+    trap: 'Tümsekte q sabit E değişir; daralmada E sabit q = Q/B artar (y–E eğrisi sağa kayar)!',
+    formula: 'y_c,1 = (2/3) E₀  |  B_min = Q / (V_c,1 · y_c,1)'
+  },
+  {
+    cat: 'open',
+    title: 'Yamuk / Üçgen Kesitler (PS-3 Q5)',
+    given: 'Q, S₀, n, anlık derinlik y ve şev 1V:zH',
+    firstMove: 'A, P, T ve V = Q/A bul. Fr = V / √(g A/T) ile rejimi belirle. Genel Fr = 1 ile y_c, V_c, S_c bul.',
+    trap: 'Yamuk ve üçgende y_c = (q²/g)^(1/3) YASAKTIR! Üçgende D_h = y/2 kısa yolunu kullan.',
+    formula: 'Yamuk T = b + 2zy  |  Üçgen A = zy², D_h = y/2'
+  },
+  {
+    cat: 'open',
+    title: 'Direct Step Method (GVF Mesafe Hesabı)',
+    given: 'Kesit, S₀, Q, n, kontrol kesiti (örn. Free Overfall → d_c)',
+    firstMove: 'Birim sistemini kontrol et! Kontrol kesitinden başlayarak ara derinlikler seç, her adımda E ve S_e bul.',
+    trap: 'SI: m=1, g=9.81 | BG (ft): m=1.49, g=32.17! Mild slope serbest düşüde geriye gidildiği için Δx NEGATİFTİR. Asla tam d_n’ye gitme (payda 0 olur)!',
+    formula: 'Δx = (E₂ - E₁) / (S₀ - S_e,ort)'
+  },
+  {
+    cat: 'lab',
+    title: 'Lab Birim Dönüşümleri & Kritik Tuzaklar',
+    given: 'bar, L/s, hp, derece (°), negatif emiş basıncı p₂',
+    firstMove: 'Tüm değerleri işleme girmeden SI birimine (Pa, m³/s, W, rad) çevir.',
+    trap: '1 bar = 10⁵ Pa ≈ 10 m su | 1 m³/s = 1000 L/s = 60,000 L/min | 1.36 hp (SI) = 1 kW = 1000 W | GM hesabında θ RADYAN olmalıdır (× π/180)! Pompada p₂ negatifse H = p₄ - (-|p₂|) artar!',
+    formula: 'P = γ Q H  |  1 bar = 100,000 Pa  |  rad = deg × π/180'
+  }
+];
+
+const SEQUENCES = [
+  {
+    id: 1,
+    title: 'PS-3 Soru 1b: Debiden Sadece Akım Rejimi Bulma (S_c Kısa Yolu)',
+    steps: [
+      'Verilen yeni debi Q = 0.30 m³/s ile Fr = 1 denkleminden kritik derinlik y_c hesaplanır.',
+      'Bulunan y_c kullanılarak kritik kesit alanı A_c = b·y_c ve kritik ıslak çevre P_c = b + 2y_c hesaplanır.',
+      'Kritik hidrolik yarıçap R_c = A_c / P_c bulunur.',
+      'A_c ve R_c değerleri Manning denklemine yazılarak kritik eğim S_c çekilir.',
+      'Gerçek eğim S₀ ile S_c kıyaslanır: S₀ < S_c olduğu için akım subcritical olarak belirlenir.'
+    ]
+  },
+  {
+    id: 2,
+    title: 'PS-3 Soru 2: Eğim Değişiminde Su Yüzü Profili Çizimi',
+    steps: [
+      'Her iki eğim (S₀1 ve S₀2) için Manning denkleminden d_n1 ve d_n2 normal derinlikleri bulunur.',
+      'Debi ve genişlik aynı olduğundan tüm kanal için tek bir ortak kritik derinlik y_c hesaplanır.',
+      'd_n1 < y_c (A–B supercritical/steep) ve d_n2 > y_c (B–C subcritical/mild) rejimleri belirlenir.',
+      'Taban kırılması, ortak y_c çizgisi ve her iki bölgenin d_n çizgileri kesikli olarak çizilir.',
+      'A–B’de su B’ye kadar d_n1 ile gelir; Steep→Mild geçişi olduğundan B sonrası Hidrolik Sıçrama ile d_n2’ye çıkar.'
+    ]
+  },
+  {
+    id: 3,
+    title: 'PS-3 Soru 3: Tümsek (Hump) ve Boğulma (Choking) Çözümü',
+    steps: [
+      'Birim debi q = V₀·y₀ ve başlangıç özgül enerjisi E₀ = y₀ + V₀²/(2g) hesaplanır.',
+      'y_c = (q²/g)^(1/3), E_min = 1.5 y_c ve maksimum tümsek e_max = E₀ - E_min bulunur.',
+      'Verilen tümsek yüksekliği e, e_max ile kıyaslanarak boğulma kontrolü yapılır.',
+      'Boğulma yoksa E₁ = E₀ - e bulunur; boğulma varsa yeni memba enerjisi E₀′ = E_min + e yazılır.',
+      'Kübik enerji denklemi Daxi Ans yöntemiyle çözülüp subcritical kök (y > y_c) seçilir.'
+    ]
+  },
+  {
+    id: 4,
+    title: 'PS-3 Soru 4: Kanal Daralmasında Minimum Genişlik (B_min)',
+    steps: [
+      'Yaklaşım Froude sayısı Fr₀ = V₀ / √(g y₀) ile akımın subcritical olduğu doğrulanır.',
+      'Toplam debi Q = B₀·y₀·V₀ ve başlangıç özgül enerjisi E₀ = y₀ + V₀²/(2g) hesaplanır.',
+      'Taban düz olduğu için boğulma sınırında E₀ = E_min,1 = 1.5 y_c,1 eşitliğinden y_c,1 = (2/3) E₀ bulunur.',
+      'Boğazdaki kritik hız V_c,1 = √(g·y_c,1) hesaplanır.',
+      'Süreklilik denkleminden minimum genişlik B_min = Q / (V_c,1 · y_c,1) çekilir.'
+    ]
+  },
+  {
+    id: 5,
+    title: 'PS-3 Soru 5a: Yamuk Kesitte Rejim ve Kritik Parametreler',
+    steps: [
+      'Verilen y ve z = 2 ile yamuk kesit A = (b+zy)y ve üst genişlik T = b + 2zy hesaplanır.',
+      'V = Q/A ve Fr = V / √(g A/T) hesaplanarak mevcut akım rejimi belirlenir.',
+      'Genel kritik denklem Q²(b + 2zy_c) / [g((b+zy_c)y_c)³] = 1 çözülerek y_c bulunur.',
+      'y_c ile A_c, P_c, R_c hesaplanır ve kritik hız V_c = Q / A_c bulunur.',
+      'A_c ve R_c değerleri Manning denklemine yazılarak kritik eğim S_c hesaplanır.'
+    ]
+  },
+  {
+    id: 6,
+    title: 'Direct Step Method: Serbest Düşü (M2) Profil Mesafesi',
+    steps: [
+      'Birim sistemi kontrol edilir (ft/BG ise m = 1.49, g = 32.17; SI ise m = 1, g = 9.81).',
+      'Kontrol kesiti olan serbest düşü ucundaki d_c ve kanalın normal derinliği d_n hesaplanır.',
+      'd_c ile d_n’nin biraz altı (tam d_n değil!) arasında ara derinlik adımları belirlenir.',
+      'Her derinlik için A, P, R, V, E = y + V²/(2g) ve sürtünme eğimi S_e hesaplanır.',
+      'Ardışık adımlar arasında Δx = (E₂ - E₁) / (S₀ - S_e,ort) hesaplanıp toplanır (membaya doğru negatif).'
+    ]
+  }
+];
+
+/* --- SECTION 3A: 20 FILL-IN-THE-BLANK PROMPTS --- */
+const BLANKS = [
+  { id: 1, q: 'Sürtünme denklemlerinde kullanılan Hidrolik Yarıçap (R) formülü nedir?', answers: ['a/p', 'a / p'], hint: 'Alan bölü Islak Çevre', display: 'A / P' },
+  { id: 2, q: 'Froude sayısında kullanılan Hidrolik Derinlik (D_h) formülü nedir?', answers: ['a/t', 'a / t'], hint: 'Alan bölü Üst Genişlik', display: 'A / T' },
+  { id: 3, q: 'Üçgen kanalda hidrolik derinlik D_h = A/T derinlik y cinsinden neye eşittir?', answers: ['y/2', '0.5y', '0.5*y', 'y / 2'], hint: 'A = zy², T = 2zy oranla', display: 'y / 2' },
+  { id: 4, q: 'Dikdörtgen kanalda minimum özgül enerji E_min = ? × y_c (katsayı kaçtır?)', answers: ['1.5', '3/2', '1,5'], hint: 'y_c + 0.5 y_c', display: '1.5 (veya 3/2)' },
+  { id: 5, q: '1 m³/s debi kaç L/min eder? (Sadece sayı yaz)', answers: ['60000', '60,000', '60.000'], hint: '1000 L × 60 sn', display: '60,000' },
+  { id: 6, q: '1.36 hp (SI) gücündeki bir pompa kaç Watt (W) güç üretir?', answers: ['1000', '1000w', '1000 w'], hint: '1 kW = ? W', display: '1000 W' },
+  { id: 7, q: '1 bar basınç kaç Pascal (Pa) eder?', answers: ['100000', '10^5', '100,000', '1e5'], hint: '10 üzeri 5', display: '100,000 (10⁵)' },
+  { id: 8, q: 'Suyun SI birim sisteminde özgül ağırlığı γ yaklaşık kaç N/m³’tür?', answers: ['9810', '9800', '9806'], hint: 'ρ × g = 1000 × 9.81', display: '9810 N/m³' },
+  { id: 9, q: 'Suyun kinematik viskozitesi ν yaklaşık kaç m²/s’dir? (Örn: 10^-6)', answers: ['10^-6', '1e-6', '0.000001'], hint: 'μ / ρ = 10⁻³ / 10³', display: '10⁻⁶ m²/s' },
+  { id: 10, q: 'Gerçek taban eğimi kritik eğimden küçükse (S₀ < S_c) üniform akım rejimi nedir? (İngilizce)', answers: ['subcritical', 'subcritical flow'], hint: 'Yatık eğim = nehir rejimi', display: 'subcritical' },
+  { id: 11, q: 'Gerçek taban eğimi kritik eğimden büyükse (S₀ > S_c) üniform akım rejimi nedir? (İngilizce)', answers: ['supercritical', 'supercritical flow'], hint: 'Dik eğim = sel rejimi', display: 'supercritical' },
+  { id: 12, q: 'Dik eğimden yatık eğime (Steep → Mild) geçerken arada mutlaka ne oluşur?', answers: ['hydraulic jump', 'hidrolik sıçrama', 'hidrolik sicrama', 'jump'], hint: 'Hızlıdan yavaşa ani kabarma', display: 'Hydraulic Jump (Hidrolik Sıçrama)' },
+  { id: 13, q: 'En uygun dikdörtgen hidrolik kesitte (Best Hydraulic Section) b / y oranı kaçtır?', answers: ['2', '2.0'], hint: 'b = 2y', display: '2' },
+  { id: 14, q: 'Amerikan/BG (ft) birim sisteminde Manning denklemindeki katsayı m kaçtır?', answers: ['1.49', '1,49'], hint: 'SI’da 1, ft sisteminde 1.4...', display: '1.49' },
+  { id: 15, q: 'Suyun teorik akustik dalga hızı a (rijit boruda) yaklaşık kaç m/s’dir?', answers: ['1470', '1480', '1500'], hint: '√(2.15×10⁹ / 1000)', display: '1470 m/s' },
+  { id: 16, q: 'Water hammer olayında basınç dalgası tam döngüsü her kaç sürede bir tekrarlanır? (L ve c cinsinden)', answers: ['4l/c', '4l / c', '4*l/c'], hint: 'Gidiş-dönüş pozitif + gidiş-dönüş negatif', display: '4L/c' },
+  { id: 17, q: 'Yüzen bir dubanın kararlı dengede olması için M noktası G’nin neresinde olmalıdır?', answers: ['üstünde', 'ustunde', 'above', 'yukarısında', 'yukarisinda'], hint: 'GM > 0 şartı', display: 'üstünde (above)' },
+  { id: 18, q: 'Pompa emiş basıncı p₂ = -0.2 bar ve basma basıncı p₄ = 1.4 bar ise toplam yük H kaç bar’dır?', answers: ['1.6', '1,6', '1.6 bar'], hint: 'H = p₄ - p₂ (eksi işaretine dikkat!)', display: '1.6 bar' },
+  { id: 19, q: 'Çok geniş bir dikdörtgen kanalda (B >> y) hidrolik yarıçap R neye yaklaşır?', answers: ['y'], hint: 'R = By / (B + 2y) ifadesinde 2y ihmal edilir', display: 'y' },
+  { id: 20, q: 'FC80 deneyinde mansapta su derinliği artıyorsa üniform akım için sluice gate hangi yöne hareket ettirilir?', answers: ['yukarı', 'yukari', 'raised', 'raise', 'up'], hint: 'Kapak önündeki derinliği azaltmak için', display: 'yukarı (raised)' }
+];
+
+/* --- SECTION 3B: 24 BRUTAL TRUE/FALSE TRAPS --- */
+const TF_QUESTIONS = [
+  { id: 1, s: 'Bir kanalda gerçek taban eğimi kritik eğimden küçükse (S₀ < S_c), üniform akım supercritical rejimdedir.', ans: false, exp: 'YANLIŞ! S₀ < S_c kanalın yatık (mild) olduğunu gösterir; su derin ve yavaş akar ⇒ SUBCRITICAL.' },
+  { id: 2, s: 'Subcritical akımda, aynı kanalda akan supercritical akıma göre her zaman daha fazla debi (Q) taşınır.', ans: false, exp: 'YANLIŞ! Her iki rejimde de debi (Q) tamamen aynı olabilir; fark sadece derin-yavaş mı yoksa sığ-hızlı mı aktığıdır.' },
+  { id: 3, s: 'Kanal taban eğimi S₀ değiştiğinde, sabit debi ve genişlik için kritik derinlik y_c de değişir.', ans: false, exp: 'YANLIŞ! y_c yalnızca debi Q ve kesit geometrisine bağlıdır; eğim S₀ ve pürüzlülük n’den tamamen bağımsızdır.' },
+  { id: 4, s: 'Subcritical (nehir rejimi) bir akım tabandaki düzgün bir tümseğin (hump) üzerinden geçerken su yüzeyi yükselir.', ans: false, exp: 'YANLIŞ! Subcritical akım y–E eğrisinin üst kolundadır; tümsekte E azalır (sola gidilir) ve su yüzeyi AŞAĞI ÇÖKER.' },
+  { id: 5, s: 'Supercritical (sel rejimi) bir akım boğulma sınırı altındaki bir tümsekten geçerken su yüzeyi aşağı çöker.', ans: false, exp: 'YANLIŞ! Supercritical akım y–E eğrisinin alt kolundadır; sola gidildikçe derinlik ARTAR, su yüzeyi KABARIR.' },
+  { id: 6, s: 'Pipe Surge deneyinde boru sürtünmesi arttıkça denge bacasındaki salınım periyodu T uzar.', ans: false, exp: 'YANLIŞ! Boru sürtünmesi sadece sönümleme (damping) yapar ve genliği azaltır; periyot T = 2π√(LR/g) değişmez.' },
+  { id: 7, s: 'Pipe Surge deneyinde vana kapatılmadan önceki başlangıç hızı V artırılırsa hem genlik hem de salınım periyodu T artar.', ans: false, exp: 'YANLIŞ! Başlangıç hızı V yalnızca maksimum surge genliğini (V√(L/gR)) artırır; periyot T debiden/hızdan bağımsızdır.' },
+  { id: 8, s: 'Water Hammer borusunun içinde kalan küçük hava kabarcıkları koç darbesi tepe basıncını daha da artırır.', ans: false, exp: 'YANLIŞ! Hava çok kolay sıkışır, efektif modülü K′ ve dalga hızı a’yı düşürerek basınç yastığı gibi davranır ve Δp’yi AZALTIR.' },
+  { id: 9, s: 'Açık kanaldaki küçük yüzey yerçekimi dalgasının hızı c = √(g D_h), sıvının yoğunluğuna (ρ) bağlıdır.', ans: false, exp: 'YANLIŞ! Atalet ve yerçekimi kuvvetlerinde yoğunluklar sadeleşir; aynı derinlikte tatlı su, tuzlu su ve cıva için dalga hızı aynıdır.' },
+  { id: 10, s: 'Açık kanal akımlarında Enerji Çizgisi (EGL) her zaman doğrudan serbest su yüzeyine eşittir.', ans: false, exp: 'YANLIŞ! Serbest su yüzeyi HGL’dir (Hidrolik Eğim Çizgisi). EGL, su yüzeyinin V²/(2g) kadar yukarısındadır.' },
+  { id: 11, s: 'Hidrolik sıçrama (Hydraulic Jump) sırasında mekanik enerji korunur, momentum kaybedilir.', ans: false, exp: 'YANLIŞ! Tam tersi: Hidrolik sıçramada yüksek türbülans yüzünden ciddi enerji kaybedilir (ΔE_L), MOMENTUM korunur.' },
+  { id: 12, s: 'Kararlı (steady) bir açık kanal akımı mutlaka üniform (uniform) olmak zorundadır.', ans: false, exp: 'YANLIŞ! Steady zamana göre sabitliktir; derinlik kanal boyunca değişebilir (steady non-uniform / GVF).' },
+  { id: 13, s: 'Açık kanal kesitinde maksimum akış hızı tam serbest su yüzeyinde oluşur.', ans: false, exp: 'YANLIŞ! Maksimum hız genellikle serbest su yüzeyinin biraz altındadır (yüzeyde hız sıfır değildir ama maksimumun biraz altındadır).' },
+  { id: 14, s: 'Chezy denklemindeki C katsayısı boyutsuz bir sayıdır.', ans: false, exp: 'YANLIŞ! C = √(2g/f) boyutsuz DEĞİLDİR; boyutu [L^(1/2) T^(-1)]’dir ve seçilen birim sistemine göre değeri değişir.' },
+  { id: 15, s: 'MFP101 deneyinde türbine giren hidrolik güç, pompanın ürettiği hidrolik güce tam eşittir.', ans: false, exp: 'YANLIŞ! Pompa çıkışı ile türbin girişi arasındaki Venturi ve borularda yük kaybı oluşur; bu yüzden basınç doğrudan türbin girişinden ölçülür.' },
+  { id: 16, s: 'Francis türbinleri gerektiğinde ters yönde pompa olarak da çalışabildiği için pompaj depolamalı (pumped storage) santrallerde kullanılır.', ans: true, exp: 'DOĞRU! Francis türbini tersine çalışabildiği için pompaj depolamalı hidroelektrik santrallerin vazgeçilmezidir.' },
+  { id: 17, s: 'Pelton türbini çok yüksek debi ve düşük giriş basıncı koşullarında en verimli şekilde çalışır.', ans: false, exp: 'YANLIŞ! Pelton (aksiyon) türbini DÜŞÜK debi ve YÜKSEK basınç içindir. Çok yüksek debi + düşük basınç Propeller/Kaplan içindir.' },
+  { id: 18, s: 'Sabit genişlikli dikdörtgen kanalda debi Q artırıldığında y–E özgül enerji eğrisi sola ve aşağı kayar.', ans: false, exp: 'YANLIŞ! Debi arttıkça aynı derinlikte hız enerjisi artacağından eğri SAĞA ve YUKARI kayar (y_c büyür).' },
+  { id: 19, s: 'Yatık (mild) eğimli bir kanalın serbest düşü (free overfall) ucundan Direct Step Method ile geriye doğru gidildiğinde Δx değerleri negatif çıkar.', ans: true, exp: 'DOĞRU! Akım subcritical olduğu için kontrol mansaptadır (d_c); akıntıya karşı membaya doğru adımlandığı için Δx negatiftir.' },
+  { id: 20, s: 'Direct Step Method uygulamasında son adım derinliği tam olarak normal derinlik d_n seçilebilir.', ans: false, exp: 'YANLIŞ! Tam d_n’de S_e = S₀ olur, payda (S₀ - S_e) sıfırlanır ve mesafe sonsuza (asimptot) gider.' },
+  { id: 21, s: 'Yüzen bir dubada metasentr (M) ile ağırlık merkezi (G) tam çakıştığında (GM = 0) duba nötr dengededir.', ans: true, exp: 'DOĞRU! M > G kararlı, M < G kararsız, M = G nötr denge (neutral stability) durumudur.' },
+  { id: 22, s: 'Deney 1’de ȳ ve y₁ yükseklikleri dubanın iç tabanından ölçüldüğünde, gerçek yüksekliği bulmak için alt sac kalınlığı çıkarılmalıdır.', ans: false, exp: 'YANLIŞ! Dış tabandan (suyla temas eden dipten) olan mesafeyi bulmak için sac kalınlığı ölçüme EKLENMELİDİR.' },
+  { id: 23, s: 'Açık kanallarda Reynolds sayısı hidrolik derinlik D ile, Froude sayısı ise hidrolik yarıçap R ile tanımlanır.', ans: false, exp: 'YANLIŞ! Tam tersi: Froude sayısı yerçekimi dalgası için D = A/T, Reynolds sayısı çeper sürtünmesi için R = A/P kullanır.' },
+  { id: 24, s: 'A ve B noktaları arasına paralel bağlanmış 4 özdeş borunun her birinde 1 Pa kayıp varsa toplam kayıp 4 Pa’dır.', ans: false, exp: 'YANLIŞ! Paralel borularda yük/basınç kayıpları toplanmaz, her kolda birbirine eşittir ⇒ toplam kayıp 1 Pa’dır.' }
+];
+
+/* --- SECTION 4A: PS-3 GUIDED SIMULATOR --- */
+const PS3_PROBLEMS = [
+  {
+    id: 'ps3_1',
+    title: 'PS-3 Soru 1 (a & b) — Dikdörtgen Kanal, Debi & Kritik Eğim',
+    desc: 'b = 0.80 m, n = 0.015, S₀ = 0.001. (a) d_n = 0.30 m iken Q ve rejim? (b) Q = 0.30 m³/s iken rejim?',
+    steps: [
+      { prompt: '(a) d_n = 0.30 m için kesit alanı A₀ = b·d_n kaç m²’dir?', type: 'num', ans: 0.24, tol: 0.02, unit: 'm²', sol: 'A₀ = 0.80 × 0.30 = 0.24 m²' },
+      { prompt: '(a) Hidrolik yarıçap R₀ = 0.24 / (0.80 + 2×0.30) kaç m’dir?', type: 'num', ans: 0.171, tol: 0.01, unit: 'm', sol: 'P₀ = 1.40 m ⇒ R₀ = 0.24 / 1.40 ≈ 0.171 m' },
+      { prompt: '(a) Manning’den debi Q = (1/0.015)×0.24×(0.171)^(2/3)×(0.001)^(1/2) kaç m³/s’dir?', type: 'num', ans: 0.16, tol: 0.015, unit: 'm³/s', sol: 'Q ≈ 0.16 m³/s' },
+      { prompt: '(a) Q = 0.16 m³/s için kritik derinlik y_c = ((0.16/0.8)² / 9.81)^(1/3) kaç m’dir?', type: 'num', ans: 0.16, tol: 0.015, unit: 'm', sol: 'y_c ≈ 0.16 m < d_n (0.30 m) ⇒ SUBCRITICAL!' },
+      { prompt: '(b) Q = 0.30 m³/s için yeni kritik derinlik y_c kaç m’dir?', type: 'num', ans: 0.24, tol: 0.02, unit: 'm', sol: 'q = 0.30/0.8 = 0.375 ⇒ y_c = (0.375²/9.81)^(1/3) ≈ 0.24 m' },
+      { prompt: '(b) y_c = 0.24 m ile Manning’den S_c ≈ 0.0066 çıkıyor. S₀ = 0.001 < S_c olduğu için rejim nedir?', type: 'choice', options: ['Subcritical (Mild slope)', 'Supercritical (Steep slope)', 'Critical'], correct: 0, sol: 'S₀ (0.001) < S_c (0.0066) ⇒ Kanal yatıktır ⇒ SUBCRITICAL!' }
+    ]
+  },
+  {
+    id: 'ps3_2',
+    title: 'PS-3 Soru 2 (a & b) — Eğim Değişimi & Su Yüzü Profili',
+    desc: 'b = 3 m, Q = 10 m³/s, K = 1/n = 80. A–B: S₀1 = 0.015; B–C: S₀2 = 0.0016.',
+    steps: [
+      { prompt: 'Her iki bölge için ortak kritik derinlik y_c = ((10/3)² / 9.81)^(1/3) kaç m’dir?', type: 'num', ans: 1.04, tol: 0.05, unit: 'm', sol: 'q = 3.333 ⇒ y_c ≈ 1.04 m (Eğimden bağımsız!)' },
+      { prompt: 'Manning’den A–B için d_n1 = 0.60 m ve B–C için d_n2 = 1.32 m bulunur. A–B ve B–C rejimleri sırasıyla nedir?', type: 'choice', options: ['A–B: Subcritical, B–C: Supercritical', 'A–B: Supercritical, B–C: Subcritical', 'Her ikisi de Subcritical'], correct: 1, sol: 'd_n1 (0.60) < y_c (1.04) ⇒ Supercritical; d_n2 (1.32) > y_c (1.04) ⇒ Subcritical.' },
+      { prompt: 'B noktasında Steep → Mild geçişi olduğundan su yüzü profilinde ne çizilmelidir?', type: 'choice', options: ['Yumuşak M2 alçalması', 'B civarında Possible Hydraulic Jump', 'Hiçbir değişim olmaz'], correct: 1, sol: 'Supercritical → Subcritical geçişi yumuşak olamaz; mutlaka Hidrolik Sıçrama çizilir.' }
+    ]
+  },
+  {
+    id: 'ps3_3',
+    title: 'PS-3 Soru 3 (a, b, c) — Tümsek (Hump) & Boğulma (Choking)',
+    desc: 'Dikdörtgen kanal, y₀ = 3.00 m, V₀ = 2.00 m/s. (a) e = 0.25 m → y₁? (b) e_max? (c) e = 1.00 m → y₀′?',
+    steps: [
+      { prompt: 'Birim debi q = V₀·y₀ kaç m²/s’dir?', type: 'num', ans: 6.0, tol: 0.1, unit: 'm²/s', sol: 'q = 2 × 3 = 6 m²/s' },
+      { prompt: 'Başlangıç özgül enerjisi E₀ = 3 + 2²/(2×9.81) kaç m’dir?', type: 'num', ans: 3.20, tol: 0.05, unit: 'm', sol: 'E₀ = 3.00 + 0.204 ≈ 3.20 m' },
+      { prompt: 'Kritik derinlik y_c = (6² / 9.81)^(1/3) kaç m’dir?', type: 'num', ans: 1.54, tol: 0.05, unit: 'm', sol: 'y_c ≈ 1.54 m ⇒ E_min = 1.5 × 1.54 = 2.31 m' },
+      { prompt: '(b) Maksimum tümsek yüksekliği e_max = E₀ - E_min kaç m’dir?', type: 'num', ans: 0.89, tol: 0.04, unit: 'm', sol: 'e_max = 3.20 - 2.31 = 0.89 m' },
+      { prompt: '(a) e = 0.25 m için E₁ = 2.95 m bulunur. Kübik denklemden tümsek tepesi derinliği y₁ kaç m’dir?', type: 'num', ans: 2.70, tol: 0.05, unit: 'm', sol: '2.95 = y₁ + 1.835/y₁² ⇒ y₁ = 2.70 m (Su yüzeyi 0.25 + 2.70 = 2.95 m kotunda, 5 cm çöktü!)' },
+      { prompt: '(c) e = 1.00 m > 0.89 m (Boğulma!). E₀′ = 2.31 + 1.00 = 3.31 m için yeni memba derinliği y₀′ kaç m’dir?', type: 'num', ans: 3.12, tol: 0.05, unit: 'm', sol: '3.31 = y₀′ + 1.835/(y₀′)² ⇒ y₀′ ≈ 3.12 m' }
+    ]
+  },
+  {
+    id: 'ps3_4',
+    title: 'PS-3 Soru 4 (a & b) — Kanal Daralması (Contraction)',
+    desc: 'B₀ = 10 m, y₀ = 3.00 m, V₀ = 2.00 m/s. (a) Akım rejimi? (b) Boğulma olmadan B_min?',
+    steps: [
+      { prompt: '(a) Yaklaşım Froude sayısı Fr₀ = 2 / √(9.81 × 3) kaçtır?', type: 'num', ans: 0.37, tol: 0.03, unit: '', sol: 'Fr₀ ≈ 0.37 < 1 ⇒ Subcritical!' },
+      { prompt: '(b) E₀ = 3.20 m sabit. Boğazda kritik derinlik y_c,1 = (2/3) E₀ kaç m’dir?', type: 'num', ans: 2.13, tol: 0.05, unit: 'm', sol: 'y_c,1 = (2/3) × 3.20 ≈ 2.13 m' },
+      { prompt: '(b) Boğazda kritik hız V_c,1 = √(9.81 × 2.13) kaç m/s’dir?', type: 'num', ans: 4.57, tol: 0.1, unit: 'm/s', sol: 'V_c,1 ≈ 4.57 m/s' },
+      { prompt: '(b) Q = 10×3×2 = 60 m³/s olduğuna göre minimum genişlik B_min = 60 / (4.57 × 2.13) kaç m’dir?', type: 'num', ans: 6.16, tol: 0.15, unit: 'm', sol: 'B_min ≈ 6.16 m' }
+    ]
+  },
+  {
+    id: 'ps3_5',
+    title: 'PS-3 Soru 5 (a, b, c) — Yamuk, Dikdörtgen & Üçgen Kesitler',
+    desc: 'Q = 12 m³/s, S₀ = 0.003, n = 0.020. Üç farklı kesitte Fr, y_c, V_c, S_c.',
+    steps: [
+      { prompt: '(a) Yamuk (b=3.88 m, z=2, y=0.97 m): A = (3.88+2×0.97)×0.97 = 5.64 m², T = 7.76 m. Fr kaçtır?', type: 'num', ans: 0.79, tol: 0.04, unit: '', sol: 'V = 12/5.64 = 2.13 m/s, D_h = 5.64/7.76 = 0.727 m ⇒ Fr ≈ 0.79 < 1 (Subcritical)' },
+      { prompt: '(b) Dikdörtgen (b=4.58 m, y=1.145 m): Kritik derinlik y_c = ((12/4.58)²/9.81)^(1/3) kaç m’dir?', type: 'num', ans: 0.89, tol: 0.04, unit: 'm', sol: 'y_c ≈ 0.89 m, V_c = 2.95 m/s, S_c = 0.00632' },
+      { prompt: '(c) Üçgen (z=2, y=1.64 m): D_h = y/2 = 0.82 m, A = 2×1.64² = 5.38 m². Fr kaçtır?', type: 'num', ans: 0.79, tol: 0.04, unit: '', sol: 'V = 12/5.38 = 2.23 m/s ⇒ Fr = 2.23/√(9.81×0.82) ≈ 0.79 (y_c = 1.49 m, S_c = 0.00502)' }
+    ]
+  },
+  {
+    id: 'ps3_6',
+    title: 'PS-3 Direct Step Method — Serbest Düşü (M2 Profili)',
+    desc: 'Yamuk b = 20 ft, z = 1.5, S₀ = 0.001, Q = 1000 ft³/s, n = 0.025. d_c = 3.85 ft, d_n = 6.55 ft.',
+    steps: [
+      { prompt: 'Bu soru Amerikan (BG / ft) birim sistemindedir. Manning katsayısı m ve yerçekimi g nedir?', type: 'choice', options: ['m = 1.0, g = 9.81', 'm = 1.49, g = 32.17', 'm = 1.49, g = 9.81'], correct: 1, sol: 'ft sisteminde daima m = 1.49 ve g = 32.17 ft/s² kullanılır!' },
+      { prompt: 'd_c = 3.85 ft’ten d = 6.10 ft’e giderken Δx neden negatif (-1241.30 ft) çıkar?', type: 'choice', options: ['Hesap hatası olduğu için', 'Akıntıya karşı (membaya / upstream) adımlandığı için', 'Taban ters eğimli olduğu için'], correct: 1, sol: 'Subcritical M2 profilinde kontrol mansaptaki serbest düşüdür; geriye doğru gidildiği için Δx negatiftir.' }
+    ]
+  }
+];
+
+/* --- SECTION 5: 21 EXACT VERBATIM KAHOOT QUESTIONS --- */
+const KAHOOT_QUESTIONS = [
+  { id: 1, q: 'Dynamic water hammer theory is derived from the', opts: ['conservation of Bernoulli and momentum equations', 'conservation of mass and energy equations', 'conservation of mass and momentum equations', 'conservation of momentum and energy equations'], ans: 2, exp: 'Dinamik koç darbesi kısmi diferansiyel denklemleri kütlenin korunumu (süreklilik) ve momentumun korunumundan türetilir.' },
+  { id: 2, q: 'Unknown variables in partial differential equations of water hammer are', opts: ['headloss and surface elevation in reservoir', 'pressure and velocity', 'hydraulic head and celerity', 'discharge and surface elevation in reservoir'], ans: 1, exp: 'Koç darbesi PDE sisteminde zaman ve konuma bağlı iki temel bilinmeyen basınç (p) ve hız (V)’dir.' },
+  { id: 3, q: '_________ is the only nonlinear term in the dynamic water hammer theory.', opts: ['Pressure gradient', 'Gravity', 'Friction', 'Inertia'], ans: 2, exp: 'Sürtünme terimi V|V| (hızın karesiyle orantılı) olduğu için dinamik koç darbesi teorisindeki tek doğrusal olmayan (nonlinear) terimdir.' },
+  { id: 4, q: 'The Byzantian aqueducts had the following advantage compared to modern pipes:', opts: ['They were larger in diameter', 'Major loss was less', 'Could be laid out at steeper slopes', 'Damp out potential water hammer'], ans: 3, exp: 'Bizans su kemerleri atmosfere açık (serbest yüzeyli) kanallar ve ara hazneler kullandığı için olası koç darbesini (water hammer) sönümlerdi.' },
+  { id: 5, q: 'Deriving the water hammer equations, where did sin(θ) go?', opts: ['We assumed horizontal pipe', 'Solution is for small angles', 'conservation of mass and momentum equations', 'HGL substitutes pressure including sin(θ)'], ans: 3, exp: 'Basınç yerine piyezometrik yük (HGL = z + p/γ) yazıldığında eğimden gelen sin(θ) terimi HGL içine gömülür.' },
+  { id: 6, q: 'If y_max in surge tank increases with b=(LA)/(2g K_f A_s) which statement is correct?', opts: ['y_max increases with increasing pipe length', 'y_max increases with increasing tank diameter', 'y_max increases with decreasing pipe diameter', 'y_max increases with increasing pipe friction'], ans: 0, exp: 'b = (LA)/(2g K_f A_s) formülünde boru uzunluğu L payda (üstte) olduğu için L arttıkça b ve dolayısıyla y_max artar.' },
+  { id: 7, q: 'The hydraulic power a pump generates is equal to', opts: ['hydraulic head times discharge', 'pressure times velocity', 'hydraulic head times velocity', 'pressure times discharge'], ans: 3, exp: 'Hidrolik güç P = Δp · Q (basınç × debi = [N/m²]·[m³/s] = N·m/s = Watt). (Head cinsinden γ·Q·H’dir, sadece H·Q değil!)' },
+  { id: 8, q: 'The following is not a unit of power', opts: ['W', 'hp', 'J', 'Nm/s'], ans: 2, exp: 'Joule (J) güç değil, ENERJİ/İŞ birimidir. W = J/s = Nm/s ve hp güç birimleridir.' },
+  { id: 9, q: 'In an inclined open channel with uniform flow,', opts: ['water surface is horizontal', 'water surface is vertical', 'water surface is not a straight line', 'water surface is parallel to channel bed'], ans: 3, exp: 'Üniform akımda derinlik kanal boyunca sabit kaldığı için su yüzeyi kanal tabanına paraleldir.' },
+  { id: 10, q: 'In uniform open channel flow, water weight is balanced by:', opts: ['fluid momentum and hydrostatic pressure', 'fluid momentum, hydrostatic pressure and bed friction', 'hydrostatic pressure and bed friction', 'bed friction only'], ans: 3, exp: 'Derinlik ve hız sabit olduğundan giriş-çıkıştaki hidrostatik basınç ve momentum kuvvetleri birbirini götürür; ağırlığı yalnızca taban/çeper sürtünmesi dengeler.' },
+  { id: 11, q: 'Uniform open channel flow means that', opts: ['discharge and depth are constant in time', 'discharge and depth are not constant in time', 'discharge and depth are the same in all sections', 'discharge and depth are not the same in all sections'], ans: 2, exp: 'Zamana göre sabitlik "steady" tanımıdır; "uniform" ise kanal boyunca tüm kesitlerde debi ve derinliğin aynı olmasıdır.' },
+  { id: 12, q: 'In uniform open channel flow, slope of EGL is equal to', opts: ['bottom slope but not to surface slope', 'surface slope but not to bottom slope', 'zero', 'both bottom and surface slopes'], ans: 3, exp: 'Üniform akımda S_f = S_su_yüzü = S₀ (üç eğim de birbirine özdeştir).' },
+  { id: 13, q: 'In pipe networks, the total headloss', opts: ['in a loop may be negative', 'between two nodes is independent of path', 'is proportional to the sum of discharges', 'is proportional to the number of loops'], ans: 1, exp: 'Enerji korunumu gereği bir boru şebekesinde iki düğüm (node) arasındaki toplam yük kaybı hangi yoldan gidilirse gidilsin aynıdır.' },
+  { id: 14, q: 'Hardy Cross method for pipe networks starts by guessing the', opts: ['headloss around the loops adding up to zero', 'equivalent lengths of pipes in the network', 'junction discharges satisfying the continuity', 'total headloss caused by the pipe network'], ans: 2, exp: 'Hardy Cross iterasyonuna düğüm noktalarında sürekliliği (ΣQ = 0) sağlayan başlangıç debileri tahmin edilerek başlanır.' },
+  { id: 15, q: 'In the water hammer phenomenon, the cycle repeats every', opts: ['L/c', '2L/c', '2L/V_o', '4L/c'], ans: 3, exp: 'Pozitif dalga gidip döner (2L/c), ardından negatif dalga gidip döner (2L/c); tam bir koç darbesi periyodu 4L/c’dir.' },
+  { id: 16, q: 'When the pressure wave reaches the reservoir at t = L/c,', opts: ['positive p-wave becomes negative', 'positive p-wave remains positive', 'negative p-wave becomes positive', 'negative p-wave remains negative'], ans: 2, exp: 'Hoca quiz anahtarı: Rezervuar sabit basınç sınırıdır; dalga rezervuarda işaret değiştirerek yansır (bu sorunun resmi anahtarı C şıkkıdır).' },
+  { id: 17, q: 'How much is 1 m³/s ?', opts: ['60,000 L/min', '16.7 L/min', '0.06 L/min', '3.6 L/min'], ans: 0, exp: '1 m³ = 1000 L ve 1 dakika = 60 saniye ⇒ 1000 × 60 = 60,000 L/min.' },
+  { id: 18, q: 'How much water can a 1.36 hp (SI) pump deliver to 1 m high?', opts: ['0.1 m³/s', '0.01 m³/s', '0.001 m³/s', '0.0001 m³/s'], ans: 0, exp: '1.36 hp (SI) = 1000 W, γ ≈ 10,000 N/m³. P = γ Q H ⇒ 1000 = 10,000 × Q × 1 ⇒ Q = 0.1 m³/s.' },
+  { id: 19, q: 'Two identical parallel pipes (p1 & p2) are connected to each other at mid length with a third pipe p3.', opts: ['Discharge in p3 will be half of p1', 'Discharge in p3 will be same as p1', 'Discharge in p3 will be zero', 'Discharge in p3 will be twice as p1'], ans: 2, exp: 'Özdeş paralel boruların tam orta noktalarındaki enerji/basınç yükleri eşit olduğundan arada basınç farkı yoktur ⇒ Q_p3 = 0.' },
+  { id: 20, q: 'When 4 identical parallel pipes connect A to B, total loss from A to B is:', opts: ['4 Pa if each pipe loses 1 Pa', 'the same as one pipe with 4 x diameter', '1 Pa if each pipe loses 1 Pa', 'the same as one pipe with 4 x length'], ans: 2, exp: 'Paralel bağlı borularda basınç/yük kayıpları toplanmaz, her kolda birbirine eşittir (1 Pa).' },
+  { id: 21, q: 'γ (Gamma) and ν (Nü) of water are ______, respectively', opts: ['Unit Weight (1000 kg/m³) and Vapor Pressure (2×10³ N/m³)', 'Density (1000 kg/m³) and Dyn. Viscosity (10⁻³ N·s/m²)', 'Gravitational Acceleration (9.81 m/s²) and Sound Velocity (1.5 km/s)', 'Specific Weight (9810 N/m³) and Kin. Viscosity (10⁻⁶ m²/s)'], ans: 3, exp: 'γ = ρg = 9810 N/m³ (Specific Weight) ve ν = μ/ρ = 10⁻⁶ m²/s (Kinematic Viscosity).' }
+];
+
+/* --- SECTION 6: 32 ULTRA-HARD BOSS QUESTIONS --- */
+const BOSS_QUESTIONS = [
+  // LAB 1 (6 Qs)
+  { id: 1, cat: 'Lab 1', q: 'H2 duba deneyinde toplam kütle W = 2.0 kg, jockey kütlesi ω = 0.4 kg’dır. Grafik eğimi dx₁/dθ = 15 mm/derece ölçüldüğüne göre deneysel metasentr yüksekliği GM kaç mm’dir? (π ≈ 3.1416)', opts: ['3.0 mm', '171.9 mm', '0.052 mm', '75.0 mm'], ans: 1, exp: 'BÜYÜK TUZAK: GM = (ω/W)(dx₁/dθ) formülünde θ RADYAN olmalıdır! 15 mm/deg × (180/π) = 859.44 mm/rad. GM = (0.4/2.0) × 859.44 ≈ 171.9 mm! (Direkt 15 ile çarpıp 3.0 mm bulanlar tuzağa düşer!)' },
+  { id: 2, cat: 'Lab 1', q: 'Dikdörtgen bir dubanın uzunluğu L ve toplam ağırlığı W sabit tutulurken, yalnızca genişliği (breadth) D iki katına (2D) çıkarılırsa, teorik BM = I/V mesafesi nasıl değişir?', opts: ['2 katına çıkar', '4 katına çıkar', '8 katına çıkar', 'Değişmez'], ans: 2, exp: 'W sabit olduğundan yer değiştiren su hacmi V = W/ρ SABİTTİR. Alan atalet momenti I = LD³/12 olduğu için D → 2D yapıldığında I tam 2³ = 8 katına çıkar ⇒ BM = I/V de 8 katına çıkar!' },
+  { id: 3, cat: 'Lab 1', q: 'Deney 1’de ȳ ve y₁ yükseklikleri dubanın iç tabanından ölçülürken alt sac kalınlığı (t) eklenmeyi unutulursa ve ardından dx₁/dθ vs. CG grafiği dx₁/dθ = 0’a ekstrapole edilirse ne olur?', opts: ['Hesaplanan CG değerleri sistematik olarak gerçek değerden küçük çıkar; ekstrapolasyon noktası ise teorik CM sınırını verir.', 'BM değeri artar.', 'Duba nötr dengeden kararlı dengeye geçer.', 'Hata her iki yönde birbirini götürür.'], ans: 0, exp: 'İç tabandan ölçümde sac kalınlığı t eklenmezse tüm ȳ ve dolayısıyla CG değerleri t kadar küçük (aşağıda) hesaplanır. dx₁/dθ = 0 noktası GM = 0 olduğu an, yani CG_limit = CM sınırıdır.' },
+  { id: 4, cat: 'Lab 1', q: 'Aynı duba üzerinde jockey ağırlığı (ω) merkez çizgisinde kalmak şartıyla en alt sıradan en üst sıraya dikey olarak taşındığında B, M, G ve GM nasıl değişir?', opts: ['B ve M yukarı çıkar, G sabit kalır, GM artar.', 'B ve M SABİT kalır; G doğrusal olarak yukarı çıkar (ȳ = y₁(ω/W) + A) ve GM azalır.', 'Sadece B aşağı iner, M ve G değişmez.', 'Hem G hem M aynı miktarda yukarı çıkar, GM sabit kalır.'], ans: 1, exp: 'Toplam ağırlık W değişmediği için batma derinliği, V, B ve BM = I/V (yani M) TAMAMEN SABİT kalır! Sadece G yukarı çıktığı için GM = BM - BG azalır ve duba kararsızlığa yaklaşır.' },
+  { id: 5, cat: 'Lab 1', q: 'Tamamen suyun içine batmış bir denizaltının aksine, su yüzeyinde yüzen bir duba G noktası B’nin ÜSTÜNDE olmasına rağmen nasıl kararlı dengede kalabilir?', opts: ['Çünkü yüzme anında yerçekimi azalır.', 'Duba yattığında su hattı geometrisi değiştiği için kaldırma merkezi B yana (B₁) kayar ve M noktası G’nin üstünde kalarak düzeltici moment üretir.', 'Çünkü mıknatıslar G’yi B’nin altına çeker.', 'Yüzen cisimlerde G asla B’nin üstünde olamaz.'], ans: 1, exp: 'Tam batmış cisimde B kaymaz (M = B), bu yüzden G < B şarttır. Yüzen cisimde ise eğilme ile su altındaki kama hacimleri değişir, B yana kayar (BM = I/V > 0) ve M > G oldukça kararlı kalır.' },
+  { id: 6, cat: 'Lab 1', q: 'H2 düzeneğindeki iki küçük trim mıknatısıyla ilgili aşağıdakilerden hangisi YANLIŞTIR?', opts: ['Kullanılmadıklarında manyetizmayı korumak için metal koruyucu plakaları (keeps) geri takılmalıdır.', 'Dubanın tabanına çarptırılmadan kaydırılarak yerleştirilmelidir.', 'Kullanım sırasında metal koruyucu plakaları (keeps) üzerinde bırakılmalıdır.', 'Toplam kütle etiketine bu iki mıknatıs dahildir ancak jockey ağırlığı dahil değildir.'], ans: 2, exp: 'Kullanım öncesinde metal koruyucular (keeps) MUTLAKA çıkarılmalıdır, yoksa mıknatıslar dubanın metal yüzeyine tutunmaz!' },
+
+  // LAB 3 (7 Qs)
+  { id: 7, cat: 'Lab 3', q: 'H405 düzeneğinde Pipe Surge için plastik boru yeterli olurken Water Hammer için sert çekilmiş pirinç (brass, E = 103 GPa) boru kullanılmasının temel fiziksel nedeni nedir?', opts: ['Plastik boruda ses dalgası oluşmaz.', 'Vana kapama süresi L/a’dan kısa olduğunda su sıkışabilir davranıp ~14.7·V bar gibi çok yüksek ani basınçlar üretir; plastik dayanamaz.', 'Pirinç boruda sürtünme sıfırdır.', 'Plastik boruda VDAS sensörü çalışmaz.'], ans: 1, exp: 'Water hammer’da Δp = ρaV ≈ 14.7·V bar (150·V m su) gibi çok yüksek geçici basınçlar oluşur; surge basıncı bunun sadece ~%2’si kadardır.' },
+  { id: 8, cat: 'Lab 3', q: 'Bir Pipe Surge sisteminde besleme borusu aynı kalırken denge bacasının (surge tower) iç çapı 2 katına çıkarılırsa, alan oranı R = A_S/A_P, salınım periyodu T ve sürtünmesiz genlik nasıl değişir?', opts: ['R: 2×, T: √2×, Genlik: 1/√2×', 'R: 4×, T: 2×, Genlik: 0.5×', 'R: 4×, T: 4×, Genlik: 0.25×', 'R: 2×, T: sabit, Genlik: 0.5×'], ans: 1, exp: 'Çap 2× ⇒ A_S 4× ⇒ R = A_S/A_P tam 4× olur! T = 2π√(LR/g) ⇒ √4 = 2× artar. Genlik = V√(L/(gR)) ⇒ 1/√4 = 0.5× (yarıya iner)!' },
+  { id: 9, cat: 'Lab 3', q: 'H405 Pipe Surge deneyinde VDAS Kanal 1’in grafiğe otomatik olarak 225 mm eklemesinin nedeni nedir ve sürtünmeli salınım eğrisi hangi modele uyar?', opts: ['Rezervuar yüksekliği 225 mm’dir; aşırı sönümlü (overdamped) model.', 'Basınç sensörü surge borusu ekseninden 225 mm yukarıdadır; az sönümlü viskoz (underdamped viscous damping) model.', 'VDAS kalibrasyon hatasını düzeltir; doğrusal sönümleme.', 'Boru çapı 225 mm’dir; sönümsüz SHM.'], ans: 1, exp: 'Sensör boru ekseninden 225 mm yukarıda olduğu için tam yüksekliği ölçemez, VDAS bunu otomatik ekler. Boru sürtünmesi az sönümlü (underdamped) viskoz sönümleme modeline uyar.' },
+  { id: 10, cat: 'Lab 3', q: 'Water Hammer borusunda %1 oranında küçük hava kabarcıkları kalırsa ρ, K′, a ve Δp nasıl etkilenir?', opts: ['ρ yarıya iner, K′ artar, a ve Δp büyür.', 'ρ çok az değişir ama havanın yüksek sıkıştırılabilirliği K′ değerini çökertir; dolayısıyla a = √(K′/ρ) ve Δp = ρaV ciddi biçimde DÜŞER.', 'Sadece boru sürtünmesi artar, a değişmez.', 'Hava kabarcıkları yalnızca su sıcaklığını düşürür.'], ans: 1, exp: 'Hava basınç yastığı (pressure cushion) etkisi yapar: yoğunluk neredeyse sabit kalırken efektif bulk modülü K′ çöker, bu da dalga hızı a ve tepe basıncı Δp’yi büyük ölçüde düşürür.' },
+  { id: 11, cat: 'Lab 3', q: '1/K′ = 1/K + D/(tE) bağıntısına göre, aynı çaplı bir borunun et kalınlığı (t) yarıya indirilir veya daha düşük elastisite modüllü (E) bir malzeme seçilirse akustik dalga hızı a ne olur?', opts: ['Artar (1470 m/s’yi geçer)', 'Azalır (boru çeperi daha esnek olduğu için K′ küçülür)', 'Değişmez (sadece suya bağlıdır)', 'Sıfır olur'], ans: 1, exp: 't veya E küçülünce D/(tE) büyür ⇒ 1/K′ büyür ⇒ K′ küçülür ⇒ a = √(K′/ρ) azalır.' },
+  { id: 12, cat: 'Lab 3', q: 'H405 Water Hammer deneyinde aralarında 1.5 m mesafe bulunan iki sensörde VDAS yükselen kenarlar arasında Δt = 1.2 ms ölçüyor. Akış hızı V = 2.0 m/s ise deneysel dalga hızı a ve basınç artışı Δp kaçtır?', opts: ['a = 1250 m/s, Δp = 25 bar', 'a = 1800 m/s, Δp = 36 bar', 'a = 1250 m/s, Δp = 2.5 bar', 'a = 750 m/s, Δp = 15 bar'], ans: 0, exp: 'a = 1.5 / 0.0012 = 1250 m/s. Δp = ρ a V = 1000 × 1250 × 2.0 = 2,500,000 Pa = 25 bar!' },
+  { id: 13, cat: 'Lab 3', q: 'Hidroelektrik santral besleme hattında ani yük reddi (load rejection) yaşandığında neden denge bacası türbine mümkün olduğunca yakın kurulur?', opts: ['Rezervuar–baca arasındaki uzun tüneli koç darbesinden koruyup şiddetli darbeyi yalnızca baca–türbin arasındaki kısa yüksek dayanımlı boruda sınırlamak için', 'Türbin hızını artırmak için', 'Boru sürtünme kaybını maksimum yapmak için', 'Suyu atmosfere kapatmak için'], ans: 0, exp: 'Denge bacası ani kapamada suyu içine alarak uzun ana tünelde sadece hafif surge oluşturur; yüksek basınçlı water hammer yalnızca baca–türbin arasındaki kısa kesitte kalır.' },
+
+  // LAB 4 (7 Qs)
+  { id: 14, cat: 'Lab 4', q: 'MFP101 santrifüj pompa testinde p₂ = -0.30 bar, p₄ = 1.70 bar, Q_v = 2.5 L/s ve dinamometre mil gücü W_D = 1000 W ölçülüyor. Pompa verimi η_P kaçtır?', opts: ['35%', '50%', '42.5%', '60%'], ans: 1, exp: 'TUZAK: H = p₄ - p₂ = 1.70 - (-0.30) = 2.00 bar = 200,000 Pa! Q_v = 2.5×10⁻³ m³/s. W_P = 200,000 × 0.0025 = 500 W. η_P = (500/1000)×100 = %50! (Eksi işaretini unutan 1.4 bar alıp %35 bulur!)' },
+  { id: 15, cat: 'Lab 4', q: 'Benzerlik yasalarına (boyutsuz katsayılar C_Q, C_H, C_P sabit) göre aynı santrifüj pompanın devir hızı N iki katına (2N) çıkarılırsa Q, H ve mil gücü W_D sırasıyla kaç katına çıkar?', opts: ['2×, 2×, 2×', '2×, 4×, 8×', '4×, 2×, 8×', '2×, 4×, 4×'], ans: 1, exp: 'C_Q = Q/(ND³) ⇒ Q ∝ N (2×); C_H = H/(ρN²D²) ⇒ H ∝ N² (4×); C_P = W_D/(ρN³D⁵) ⇒ W_D ∝ N³ (8×)!' },
+  { id: 16, cat: 'Lab 4', q: 'MFP101 deneyinde hava alma (bleeding) işleminden sonra bleed port tıpalarının (plugs) geri takılmaması hangi soruna yol açar?', opts: ['Pompa ters yönde döner.', 'Pompa emişindeki negatif (vakum) basınç bleed portundan içeri hava çeker ve sonuçları bozar.', 'Venturi boğaz çapı büyür.', 'Hiçbir etkisi olmaz çünkü portlar tek yönlüdür.'], ans: 1, exp: 'Kılavuz uyarısı: Tıpalar hem tozu engeller hem de emiş vakumunun bleed portundan içeri hava emmesini önler.' },
+  { id: 17, cat: 'Lab 4', q: 'MFP101’de türbin deneyine geçerken P₄ basınç hattının pompa çıkışından sökülüp doğrudan türbin girişine bağlanmasının zorunlu nedeni nedir?', opts: ['Pompa çıkışı ile türbin girişi arasındaki Venturi ve borularda yük kaybı olduğu için W_TH = p₄ Q_v gerçek türbin giriş basıncını gerektirir.', 'Türbinde debi pompadan farklıdır.', 'Pompa çıkışı atmosferik basınçtadır.', 'VDAS sadece P₃ sensörünü okur.'], ans: 0, exp: 'Aynı devre olduğu için debi Q_v aynıdır, ancak Venturi ve boru kayıpları nedeniyle türbin giriş basıncı pompa çıkış basıncından düşüktür.' },
+  { id: 18, cat: 'Lab 4', q: 'Propeller türbininde kavitasyon (Procedure 3) gözlemlemek için hangi ayarlar yapılır ve fiziksel mekanizma nedir?', opts: ['Kılavuz kanatlar %25, maksimum fren yükü → yüksek basınç kabarcığı', 'Kılavuz kanatlar %100 açık, fren yükü SIFIR, pompa maks. hız → kanatlarda yerel basınç buhar basıncına iner, buhar kabarcıkları oluşup çökerek şok dalgası ve hasar yaratır.', 'Emiş vanası kapatılır → su kaynar.', 'Sadece Pelton türbininde gözlenir.'], ans: 1, exp: 'Maksimum akış ve sıfır yükte pervane çok hızlanır; kanat etrafında basınç buhar basıncına düşer, buhar kabarcıkları çıkışta çökerek gürültü ve hasar oluşturur.' },
+  { id: 19, cat: 'Lab 4', q: 'Aşağıdaki MFP101 türbin özelliklerinden hangisi DOĞRUDUR?', opts: ['Pelton: Eksenel reaksiyon, 77 dB', 'Propeller: Sabit 20° kanatlı eksenel reaksiyon, %66 altı kılavuz kanatta performans çok düşük, çıkış borusu (draft tube) dolu olmalı', 'Francis: İğne vanalı (spear valve) aksiyon türbini', 'Propeller: En gürültülü türbin (93 dB)'], ans: 1, exp: 'Propeller 20° sabit kanatlı eksenel reaksiyon türbinidir (%66 altı verimsiz, draft tube dolu olmalı). En gürültülü olan Pelton’dur (93 dB).' },
+  { id: 20, cat: 'Lab 4', q: 'MFP101 emiş testinde (Suction Test) emiş vanasının tam kapalı konumda birkaç saniyeden fazla bırakılmaması ve pompanın susuz (priming yapılmadan) çalıştırılmaması neden kritik bir kuraldır?', opts: ['Elektrik faturasını artırır.', 'Kuru çalışma ve aşırı vakum/kavitasyon pompa mekanizmasını ve contalarını kalıcı olarak bozar.', 'Su sıcaklığını 0°C’ye düşürür.', 'Sadece VDAS yazılımını kapatır.'], ans: 1, exp: 'Kılavuzun kırmızı CAUTION uyarıları: Pompa susuz çalıştırılırsa veya emiş vanası uzun süre kapalı bırakılırsa pompa arızalanır.' },
+
+  // LAB 5 (6 Qs)
+  { id: 21, cat: 'Lab 5', q: 'Dikdörtgen kesitli bir açık kanalda çok geniş (B >> y) ve çok dar-derin (B << y) uç durumlarda hidrolik yarıçap R ile hidrolik derinlik D_h ilişkisi nasıldır?', opts: ['B >> y ⇒ R ≈ y = D_h;  B << y ⇒ R ≈ B/2 ≠ y = D_h', 'B >> y ⇒ R ≈ B/2;  B << y ⇒ R ≈ y', 'Her iki durumda da R = D_h', 'Her iki durumda da R = y/2'], ans: 0, exp: 'R = By/(B+2y). B >> y iken 2y ihmal edilir ⇒ R ≈ y = D_h. B << y iken B ihmal edilir ⇒ R ≈ B/2 olur (D_h hâlâ y’dir).' },
+  { id: 22, cat: 'Lab 5', q: 'Tam dolu pürüzsüz boru için Blasius sürtünme bağıntısı f = 0.079 / Re_d^(1/4) iken, açık kanala uyarlanırken R = d/4 kullanıldığında sabit neden 0.056’ya düşer?', opts: ['4^(1/4) = √2 ≈ 1.414 olduğu için 0.079 / 1.414 ≈ 0.056 olur.', 'Açık kanalda yerçekimi yarıya iner.', 'd = 4R olduğundan 0.079 × 4 alınır.', 'Sadece deneysel bir yuvarlamadır.'], ans: 0, exp: 'Re_d = Vd/ν = 4(VR/ν) = 4 Re_R. Paydada 4^(1/4) = 1.4142 gelir; 0.079 / 1.4142 = 0.05586 ≈ 0.056!' },
+  { id: 23, cat: 'Lab 5', q: 'FC80 kanalında Experiment 4 (Üniform Akım Sürtünme) sonunda hesaplanan deneysel sürtünme faktörü f neden Blasius (0.056/Re^(1/4)) değerinden biraz daha YÜKSEK beklenir?', opts: ['Çünkü FC80 kanalı tamamen pürüzsüz değildir; hafif pürüzlü çelik ve cam bileşiminden yapılmıştır.', 'Çünkü açık kanalda laminer akım vardır.', 'Çünkü Chezy C boyutsuzdur.', 'Çünkü sluice gate sürtünmeyi sıfırlar.'], ans: 0, exp: 'Blasius pürüzsüz (smooth-walled) borular içindir; FC80 hafif pürüzlü çelik ve camdan yapıldığı için deneysel f biraz daha büyük çıkar.' },
+  { id: 24, cat: 'Lab 5', q: 'FC80 kanalında 1/800 gibi çok yatık bir eğim 4 m uzunlukta durgun su ile ölçülürken iki derinlik ölçer arasındaki fark kaç mm olur ve üniform akım ayarında mansap derinliği artıyorsa ne yapılır?', opts: ['5 mm fark; sluice gate biraz YUKARI kaldırılır.', '50 mm fark; sluice gate aşağı indirilir.', '5 mm fark; sluice gate biraz AŞAĞI indirilir.', '0.5 mm fark; pompa durdurulur.'], ans: 0, exp: '4000 mm × (1/800) = 5 mm! Mansapta derinlik artıyorsa (kabarma), kapak önündeki derinliği azaltmak için sluice gate biraz YUKARI kaldırılır.' },
+  { id: 25, cat: 'Lab 5', q: 'FC80 kılavuzundaki kanal daralması (Figure 17b) özgül enerji diyagramında, boğaz genişliği B_c < B eğrisi ana B eğrisinin neresindedir ve subcritical → supercritical geçiş çizgisi nereden geçer?', opts: ['Solundadır; yatay çizgiyle geçer.', 'Sağındadır; sabit özgül enerji (E) dikey çizgisi tam boğaz eğrisinin minimum enerji (burun) noktasından geçer.', 'Üst üste çakışır; 45° çizgisiyle geçer.', 'Altındadır; eğik çizgiyle geçer.'], ans: 1, exp: 'Daralan boğazda aynı derinlikte hız daha yüksek olduğundan B_c eğrisi daha SAĞDADIR. Sabit E dikey çizgisi tam boğazın burnuna (E_min) teğet geçerek üst koldan alt kola geçiş sağlar.' },
+  { id: 26, cat: 'Lab 5', q: 'Yavaş değişen akım diferansiyel denklemi dy/dx = (S₀ - S_f) / (1 - Fr²) için yatık bir kanalda y_c < y < d_n (M2 bölgesi) iken pay, payda ve dy/dx işaretleri nasıldır?', opts: ['Pay (+), Payda (+), dy/dx > 0', 'Pay (-), Payda (+), dy/dx < 0 (derinlik akış yönünde azalır)', 'Pay (-), Payda (-), dy/dx > 0', 'Pay (+), Payda (-), dy/dx < 0'], ans: 1, exp: 'y > y_c ⇒ Fr < 1 ⇒ payda (1 - Fr²) POZİTİF. y < d_n ⇒ su normalden hızlı akar ⇒ sürtünme S_f > S₀ ⇒ pay (S₀ - S_f) NEGATİF. Sonuç: dy/dx < 0 (alçalma eğrisi M2)!' },
+
+  // OPEN CHANNEL HARDCORE SYNTHESIS (6 Qs)
+  { id: 27, cat: 'Open Channel BOSS', q: 'SUPERCRITICAL bir akım sabit genişlikli kanalda düzgün bir taban tümseğine (e) yaklaşıyor. (i) e ≤ e_max ve (ii) e > e_max durumlarında sırasıyla ne gerçekleşir?', opts: ['(i) Su yüzeyi çöker; (ii) Memba derinliği yumuşakça yükselir.', '(i) Su yüzeyi KABARIR (y artar), tepeden supercritical geçip eski derinliğine döner; (ii) Tümseğin MEMBASINDA (gerisinde) hidrolik sıçrama oluşur.', '(i) Hidrolik sıçrama olur; (ii) Su yüzeyi çöker.', 'Her iki durumda da su yüzeyi düz kalır.'], ans: 1, exp: 'Supercritical akım y–E alt kolundadır: E azaldıkça (sola) derinlik ARTAR (su yüzeyi kabarır). e > e_max (boğulma) olursa hızlı akım geriye dalga gönderemediği için tümsek önünde HİDROLİK SIÇRAMA oluşturur!' },
+  { id: 28, cat: 'Open Channel BOSS', q: 'PS-3 Soru 3’teki kanalda (E₀ = 3.20 m, E_min = 2.31 m) tümsek bölgesinde h_L = 0.15 m yerel yük kaybı ihmal EDİLMEZSE, boğulma olmadan koyulabilecek yeni maksimum tümsek yüksekliği e_max kaç m olur?', opts: ['1.04 m', '0.89 m', '0.74 m', '0.60 m'], ans: 2, exp: 'Enerji dengesi: E₀ = E_min + e_max + h_L ⇒ e_max = 3.20 - 2.31 - 0.15 = 0.74 m! Yük kaybı tümsek gibi eldeki enerjiden düşülür.' },
+  { id: 29, cat: 'Open Channel BOSS', q: 'PS-3 Soru 4’teki kanalda (B₀ = 10 m, Q = 60 m³/s, E₀ = 3.20 m, B_min = 6.16 m) boğaz genişliği B₁ = 5.0 m (< B_min) yapılırsa ne olur?', opts: ['Boğulma olur; q₁ = 12 m²/s ⇒ y_c,1 = 2.45 m ⇒ E_min,1 = 3.67 m > 3.20 m olduğundan memba su derinliği E₀′ = 3.67 m olana kadar yükselir.', 'Su yüzeyi 5 cm çöker ve boğulma olmaz.', 'Debi otomatik olarak 30 m³/s’ye düşer.', 'Boğazda derinlik 1.00 m’ye iner.'], ans: 0, exp: 'B₁ = 5.0 < 6.16 m ⇒ BOĞULMA! q₁ = 60/5 = 12 ⇒ y_c,1 = (144/9.81)^(1/3) = 2.45 m ⇒ E_min,1 = 1.5 × 2.45 = 3.67 m. Su geride birikerek E₀′ = 3.67 m’ye yükselir!' },
+  { id: 30, cat: 'Open Channel BOSS', q: 'Üçgen kesitli (z = 2) bir kanalda Q = 12 m³/s için kritik eğim S_c = 0.00502 hesaplanmıştır. Bu kanalın gerçek taban eğimi S₀ = 0.006 yapılırsa üniform akım rejimi ve derinlik kıyası ne olur?', opts: ['Subcritical (d_n > y_c)', 'Supercritical (d_n < y_c)', 'Critical (d_n = y_c)', 'Üçgen kanalda S_c ile rejim belirlenemez'], ans: 1, exp: 'S₀ (0.006) > S_c (0.00502) ⇒ Kanal kritik eğimden DAHA DİKTİR (Steep slope) ⇒ SUPERCRITICAL üniform akım (d_n < y_c)!' },
+  { id: 31, cat: 'Open Channel BOSS', q: 'Dikdörtgen kanalda y₁ = 0.50 m ve Fr₁ = 4.0 ile gelen akım hidrolik sıçrama yapıyor. Eşlenik derinlik y₂, enerji kaybı ΔE_L ve sıçrama tipi nedir?', opts: ['y₂ ≈ 2.59 m, ΔE_L ≈ 1.76 m, Oscillating (Salınımlı) Jump', 'y₂ ≈ 1.50 m, ΔE_L ≈ 0.50 m, Weak Jump', 'y₂ ≈ 3.10 m, ΔE_L ≈ 0.00 m, Steady Jump', 'y₂ ≈ 2.59 m, ΔE_L ≈ 0.44 m, Strong Jump'], ans: 0, exp: 'y₂ = 0.5×0.5×(√(1+8×16)-1) = 0.25×(11.358-1) ≈ 2.59 m! ΔE_L = (2.59-0.50)³/(4×0.50×2.59) = 9.129/5.18 ≈ 1.76 m! 2.5 < Fr₁ = 4.0 < 4.5 ⇒ Oscillating Jump.' },
+  { id: 32, cat: 'Open Channel BOSS', q: 'Direct Step Method ile serbest düşülü (free overfall) yatık bir yamuk kanalda profil hesaplarken aşağıdakilerden hangisi kesinlikle HATALIDIR?', opts: ['Hesaba kontrol kesiti olan d_c’den başlamak', 'SI birim sisteminde m = 1 ve g = 9.81 kullanmak', 'Son adım derinliğini tam olarak d_n seçip Δx’i sonlu bir sayı bulmayı beklemek', 'Her adımda iki kesitin enerji eğimlerinin aritmetik ortalamasını (S_e,ort) almak'], ans: 2, exp: 'Tam d_n’de S_e = S₀ olur ve Δx = ΔE / (S₀ - S_e) ifadesinde sıfıra bölme (∞) çıkar! Bu yüzden d_n’nin biraz altında (örn. %93 d_n) durulur.' }
+];
+
+/* ============================================================================
+   3. BACKGROUND CANVAS ANIMATION (BIOLUMINESCENT BUBBLES + STREAMLINES)
+   ============================================================================ */
+let animFrameId = null;
+const bubbles = [];
+const streams = [];
+
+function initCanvas() {
+  const canvas = document.getElementById('aquaCanvas');
+  const ctx = canvas.getContext('2d');
+
+  function resize() {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+  }
+  resize();
+  window.addEventListener('resize', resize);
+
+  bubbles.length = 0;
+  for (let i = 0; i < 42; i++) {
+    bubbles.push({
+      x: Math.random() * canvas.width,
+      y: Math.random() * canvas.height,
+      r: 1.5 + Math.random() * 4.5,
+      vy: 0.25 + Math.random() * 0.65,
+      vx: (Math.random() - 0.5) * 0.35,
+      alpha: 0.12 + Math.random() * 0.35
+    });
+  }
+
+  streams.length = 0;
+  for (let i = 0; i < 7; i++) {
+    streams.push({
+      y: (canvas.height / 7) * i + 40,
+      amp: 12 + Math.random() * 18,
+      freq: 0.002 + Math.random() * 0.002,
+      phase: Math.random() * Math.PI * 2,
+      speed: 0.006 + Math.random() * 0.008
+    });
+  }
+
+  function loop() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    // Subtle hydrodynamic streamlines
+    streams.forEach((s, idx) => {
+      s.phase += s.speed;
+      ctx.beginPath();
+      for (let x = 0; x <= canvas.width; x += 28) {
+        const y = s.y + Math.sin(x * s.freq + s.phase) * s.amp;
+        if (x === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      }
+      ctx.strokeStyle = idx % 2 === 0 ? 'rgba(34, 211, 238, 0.06)' : 'rgba(56, 189, 248, 0.045)';
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+    });
+
+    // Floating bioluminescent bubbles
+    bubbles.forEach(b => {
+      b.y -= b.vy;
+      b.x += b.vx + Math.sin(b.y * 0.015) * 0.2;
+      if (b.y < -10) {
+        b.y = canvas.height + 10;
+        b.x = Math.random() * canvas.width;
+      }
+      if (b.x < -10) b.x = canvas.width + 10;
+      if (b.x > canvas.width + 10) b.x = -10;
+
+      ctx.beginPath();
+      ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(34, 211, 238, ${b.alpha})`;
+      ctx.shadowColor = '#22D3EE';
+      ctx.shadowBlur = 10;
+      ctx.fill();
+      ctx.shadowBlur = 0;
+    });
+
+    if (state.bgAnim) {
+      animFrameId = requestAnimationFrame(loop);
+    }
+  }
+
+  if (state.bgAnim) {
+    animFrameId = requestAnimationFrame(loop);
+  }
+  window._restartBgLoop = () => {
+    cancelAnimationFrame(animFrameId);
+    if (state.bgAnim) animFrameId = requestAnimationFrame(loop);
+  };
+}
+
+function toggleBgAnim() {
+  state.bgAnim = !state.bgAnim;
+  saveState();
+  const waveWrap = document.getElementById('waveWrap');
+  const btnSide = document.getElementById('bgToggleSide');
+  if (state.bgAnim) {
+    waveWrap.classList.remove('waves-paused');
+    if (btnSide) btnSide.textContent = '🌊 Animasyon: Açık';
+    if (window._restartBgLoop) window._restartBgLoop();
+  } else {
+    waveWrap.classList.add('waves-paused');
+    if (btnSide) btnSide.textContent = '🌊 Animasyon: Durdu';
+    cancelAnimationFrame(animFrameId);
+  }
+}
+
+/* ============================================================================
+   4. NAVIGATION & PROGRESS
+   ============================================================================ */
+function calcProgress() {
+  const totalItems =
+    DERIVATIONS.length +
+    SEQUENCES.length +
+    BLANKS.length +
+    TF_QUESTIONS.length +
+    PS3_PROBLEMS.length +
+    KAHOOT_QUESTIONS.length +
+    BOSS_QUESTIONS.length;
+
+  const doneItems =
+    Object.keys(state.derivDone).length +
+    Object.keys(state.seqDone).length +
+    Object.keys(state.blankDone).length +
+    Object.values(state.tfDone).filter(Boolean).length +
+    Object.keys(state.ps3Done).length +
+    Object.values(state.kahootDone).filter(Boolean).length +
+    Object.values(state.bossDone).filter(Boolean).length;
+
+  return Math.round((doneItems / totalItems) * 100);
+}
+
+function updateHeaderStats() {
+  const pct = calcProgress();
+  const set = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
+  set('sideXP', state.xp);
+  set('topXP', state.xp);
+  set('sideStreak', state.streak + '🔥');
+  set('topStreak', state.streak);
+  set('sidePct', pct + '%');
+}
+
+function renderNav() {
+  const html = SECTIONS.map(s => `
+    <button onclick="goSection(${s.id})" class="nav-item w-full text-left px-3 py-2.5 rounded-xl border border-transparent hover:bg-cyan-500/10 transition flex items-center gap-3 ${state.activeSection === s.id ? 'active' : 'text-slate-300'}">
+      <span class="text-lg">${s.icon}</span>
+      <span class="text-sm font-semibold truncate">${s.name}</span>
+    </button>
+  `).join('');
+  document.getElementById('desktopNav').innerHTML = html;
+  document.getElementById('mobileNav').innerHTML = html;
+}
+
+function toggleMobileMenu() {
+  document.getElementById('mobileDrawer').classList.toggle('hidden');
+}
+
+function goSection(id) {
+  stopActiveTimer();
+  state.activeSection = id;
+  saveState();
+  renderNav();
+  document.getElementById('mobileDrawer').classList.add('hidden');
+  const sec = SECTIONS[id];
+  document.getElementById('topTitle').textContent = `${sec.icon} ${sec.name}`;
+  document.getElementById('topSubtitle').textContent = sec.sub;
+
+  const main = document.getElementById('mainContent');
+  if (id === 0) renderDashboard(main);
+  else if (id === 1) renderDerivations(main);
+  else if (id === 2) renderPlaybook(main);
+  else if (id === 3) renderMemoryArena(main);
+  else if (id === 4) renderPS3Lab(main);
+  else if (id === 5) renderQuizEngine(main, 'kahoot');
+  else if (id === 6) renderQuizEngine(main, 'boss');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+/* ============================================================================
+   5. SECTION 0: DASHBOARD & WRONG-ANSWER RETRY BANK
+   ============================================================================ */
+function renderDashboard(el) {
+  const pct = calcProgress();
+  const cards = [
+    { id: 1, title: '1. Formül Türetme Atölyesi', done: Object.keys(state.derivDone).length, tot: DERIVATIONS.length, desc: 'Manning, Froude, Özgül Enerji, Hump, Daralma, Lab 1-3-4 sıfırdan türet.' },
+    { id: 2, title: '2. Yaklaşım Playbook & Sıralama', done: Object.keys(state.seqDone).length, tot: SEQUENCES.length, desc: 'Soru ne sorarsa ilk hamle ne? 6 algoritma adım sıralama.' },
+    { id: 3, title: '3. Aktif Ezber Arenası', done: Object.keys(state.blankDone).length + Object.values(state.tfDone).filter(Boolean).length, tot: BLANKS.length + TF_QUESTIONS.length, desc: '20 Boşluk Doldurma + 24 Tuzaklı Doğru/Yanlış.' },
+    { id: 4, title: '4. PS-3 & Görsel Laboratuvar', done: Object.keys(state.ps3Done).length, tot: PS3_PROBLEMS.length, desc: '6 PS-3 rehberli çözüm + Daxi Ans + Canlı y–E Canvas.' },
+    { id: 5, title: '5. Birebir Kahoot (21 Soru)', done: Object.values(state.kahootDone).filter(Boolean).length, tot: KAHOOT_QUESTIONS.length, desc: 'Aynen çıkacak 21 orijinal hoca sorusu (60 sn zamanlayıcılı).' },
+    { id: 6, title: '6. BOSS Sınav Bankası (32 Soru)', done: Object.values(state.bossDone).filter(Boolean).length, tot: BOSS_QUESTIONS.length, desc: 'Lab 1, 3, 4, 5 & Açık Kanal en zor tuzaklı sınav soruları.' }
+  ];
+
+  el.innerHTML = `
+    <div class="space-y-6">
+      <!-- Hero Readiness Banner -->
+      <div class="glass rounded-2xl p-6 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+        <div class="space-y-2 max-w-2xl">
+          <span class="inline-block px-3 py-1 rounded-full text-xs font-bold bg-cyan-500/20 text-cyan-300 border border-cyan-400/30">CE 315 FİNAL KOMUTA MERKEZİ</span>
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-white">Sınava Hazırlık Seviyen: <span class="text-cyan-300 mono">${pct}%</span></h2>
+          <p class="text-sm text-slate-300">Section section ilerle, formülleri ezberlemek yerine sıfırdan türet, Kahoot sorularını %100 yap ve BOSS bankasındaki tüm tuzakları temizle.</p>
+          <div class="w-full bg-slate-800/80 h-3 rounded-full overflow-hidden border border-cyan-400/20 mt-2">
+            <div class="h-full bg-gradient-to-r from-cyan-400 via-sky-400 to-emerald-400 transition-all duration-500" style="width:${pct}%"></div>
+          </div>
+        </div>
+        <div class="flex gap-3 shrink-0">
+          <div class="glass-soft rounded-2xl p-4 text-center min-w-[96px]">
+            <div class="text-xs text-slate-400">Toplam XP</div>
+            <div class="text-2xl font-extrabold text-cyan-300 mono">${state.xp}</div>
+          </div>
+          <div class="glass-soft rounded-2xl p-4 text-center min-w-[96px]">
+            <div class="text-xs text-slate-400">Yanlış Havuzu</div>
+            <div class="text-2xl font-extrabold ${state.wrongBank.length ? 'text-coral-400 text-red-400' : 'text-emerald-400'} mono">${state.wrongBank.length}</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Wrong Answer Retry Bank -->
+      <div class="glass rounded-2xl p-5 border-l-4 ${state.wrongBank.length ? 'border-l-red-400' : 'border-l-emerald-400'}">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h3 class="font-bold text-base text-white flex items-center gap-2">
+              <span>🎯</span> Yanlışlarım / Zayıf Nokta Havuzu
+            </h3>
+            <p class="text-xs text-slate-400 mt-0.5">
+              ${state.wrongBank.length
+                ? `Şu an tekrar etmen gereken <strong class="text-red-300">${state.wrongBank.length} soru</strong> var. Doğru çözdüğünde havuzdan otomatik silinir.`
+                : 'Harika! Yanlış havuzun tertemiz. Testlerde kaçırdığın sorular otomatik olarak burada toplanır.'}
+            </p>
+          </div>
+          ${state.wrongBank.length ? `<button onclick="openWrongDrill()" class="btn-turq px-4 py-2.5 rounded-xl text-xs font-bold shrink-0">Yanlışları Temizle (${state.wrongBank.length}) →</button>` : ''}
+        </div>
+        <div id="wrongDrillArea" class="mt-4 hidden"></div>
+      </div>
+
+      <!-- Section Progress Cards -->
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        ${cards.map(c => {
+          const p = Math.round((c.done / c.tot) * 100);
+          return `
+            <div class="glass rounded-2xl p-5 flex flex-col justify-between gap-4 hover:border-cyan-400/50 transition">
+              <div>
+                <div class="flex items-center justify-between gap-2 mb-2">
+                  <h3 class="font-bold text-sm text-cyan-200">${c.title}</h3>
+                  <span class="text-xs mono font-bold ${p === 100 ? 'text-emerald-400' : 'text-slate-300'}">${c.done}/${c.tot}</span>
+                </div>
+                <p class="text-xs text-slate-400 leading-relaxed">${c.desc}</p>
+              </div>
+              <div>
+                <div class="w-full bg-slate-800 h-2 rounded-full overflow-hidden mb-3">
+                  <div class="h-full bg-gradient-to-r from-cyan-400 to-sky-500" style="width:${p}%"></div>
+                </div>
+                <button onclick="goSection(${c.id})" class="w-full py-2 rounded-xl text-xs font-bold bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-400/35 text-cyan-200 transition">
+                  ${c.done > 0 ? 'Devam Et →' : 'Başla →'}
+                </button>
+              </div>
+            </div>
+          `;
+        }).join('')}
+      </div>
+
+      <!-- Quick Exam Checklist -->
+      <div class="glass rounded-2xl p-5">
+        <h3 class="font-bold text-sm text-cyan-300 mb-3">📋 Final Sınavı Hızlı Kontrol Listesi</h3>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs text-slate-300">
+          <div class="glass-soft rounded-xl p-3">
+            <div class="font-bold text-white mb-1">Part 1 (Lab & Kavram)</div>
+            5 Lab deneyinden 10 soru + 21 Kahoot konsepti (birimler, paralel boru, water hammer, pompa).
+          </div>
+          <div class="glass-soft rounded-xl p-3">
+            <div class="font-bold text-white mb-1">Part 2 (Açık Kanal)</div>
+            Manning, S_c kısa yolu, eğim değişimi profili, tümsek/boğulma, daralma B_min, Direct Step.
+          </div>
+          <div class="glass-soft rounded-xl p-3">
+            <div class="font-bold text-white mb-1">Hesap Makinesi Taktiği</div>
+            Daxi <span class="mono text-cyan-300">Ans</span> yöntemi ile kübik denklemleri 10 saniyede çöz (y > y_c kökü).
+          </div>
+          <div class="glass-soft rounded-xl p-3">
+            <div class="font-bold text-white mb-1">Birim & İşaret Kontrolü</div>
+            SI (m=1, g=9.81) vs BG (m=1.49, g=32.17); radyan dönüşümü; negatif p₂ emiş basıncı!
+          </div>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function openWrongDrill() {
+  const area = document.getElementById('wrongDrillArea');
+  if (!state.wrongBank.length) {
+    area.innerHTML = '<div class="text-sm text-emerald-400 font-semibold">Tüm yanlışlar temizlendi! 🎉</div>';
+    return;
+  }
+  area.classList.remove('hidden');
+  const item = state.wrongBank[0];
+  let qObj, isTF = false;
+  if (item.source === 'kahoot') qObj = KAHOOT_QUESTIONS.find(x => x.id === item.id);
+  else if (item.source === 'boss') qObj = BOSS_QUESTIONS.find(x => x.id === item.id);
+  else { qObj = TF_QUESTIONS.find(x => x.id === item.id); isTF = true; }
+
+  const opts = isTF ? ['DOĞRU', 'YANLIŞ'] : qObj.opts;
+  const correctIdx = isTF ? (qObj.ans ? 0 : 1) : qObj.ans;
+
+  area.innerHTML = `
+    <div class="glass-soft rounded-xl p-4 space-y-3 border border-red-400/30">
+      <div class="flex items-center justify-between text-xs">
+        <span class="px-2 py-0.5 rounded bg-red-500/20 text-red-300 font-bold uppercase">${item.source} Tekrar</span>
+        <span class="text-slate-400">Kalan: ${state.wrongBank.length}</span>
+      </div>
+      <div class="text-sm font-semibold text-white">${isTF ? qObj.s : qObj.q}</div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+        ${opts.map((o, idx) => `
+          <button onclick="answerWrongDrill('${item.source}', ${item.id}, ${idx}, ${correctIdx})" class="option-btn text-left px-3 py-2.5 rounded-xl text-xs bg-slate-900/70 border border-slate-700 text-slate-200">
+            ${o}
+          </button>
+        `).join('')}
+      </div>
+      <div id="wrongDrillFeedback" class="text-xs hidden"></div>
+    </div>
+  `;
+}
+
+function answerWrongDrill(source, id, chosen, correct) {
+  const fb = document.getElementById('wrongDrillFeedback');
+  fb.classList.remove('hidden');
+  if (chosen === correct) {
+    removeFromWrongBank(source, id);
+    addXP(20, true);
+    fb.innerHTML = `<span class="text-emerald-400 font-bold">✅ Doğru! Havuzdan temizlendi (+20 XP).</span> <button onclick="goSection(0)" class="ml-2 underline text-cyan-300">Sonraki</button>`;
+  } else {
+    addXP(0, false);
+    fb.innerHTML = `<span class="text-red-400 font-bold">❌ Tekrar dene!</span>`;
+  }
+}
+
+/* ============================================================================
+   6. SECTION 1: INTERACTIVE FORMULA DERIVATION LAB
+   ============================================================================ */
+let activeDerivIdx = 0;
+let derivStepState = {}; // derivId -> unlockedStepIndex
+
+function renderDerivations(el) {
+  const d = DERIVATIONS[activeDerivIdx];
+  const unlocked = derivStepState[d.id] || 0;
+
+  el.innerHTML = `
+    <div class="space-y-5">
+      <div class="flex flex-wrap gap-2">
+        ${DERIVATIONS.map((item, idx) => `
+          <button onclick="selectDeriv(${idx})" class="px-3 py-1.5 rounded-xl text-xs font-semibold border transition ${idx === activeDerivIdx ? 'bg-cyan-500/25 border-cyan-400 text-cyan-200' : state.derivDone[item.id] ? 'bg-emerald-500/15 border-emerald-400/40 text-emerald-300' : 'bg-slate-900/60 border-slate-700 text-slate-300 hover:border-cyan-400/40'}">
+            ${state.derivDone[item.id] ? '✓ ' : ''}${idx + 1}. ${item.tag}
+          </button>
+        `).join('')}
+      </div>
+
+      <div class="glass rounded-2xl p-6 space-y-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-cyan-400/15 pb-4">
+          <div>
+            <span class="text-xs font-bold text-cyan-300 uppercase">${d.tag}</span>
+            <h2 class="text-xl font-extrabold text-white mt-0.5">${d.title}</h2>
+            <p class="text-xs text-slate-400 mt-1">${d.goal}</p>
+          </div>
+          ${state.derivDone[d.id] ? '<span class="px-3 py-1 rounded-full text-xs font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 self-start">TAMAMLANDI ✓</span>' : ''}
+        </div>
+
+        <div class="space-y-4">
+          ${d.steps.map((st, sIdx) => {
+            const isDone = sIdx < unlocked || state.derivDone[d.id];
+            const isCurrent = sIdx === unlocked && !state.derivDone[d.id];
+            if (!isDone && !isCurrent) {
+              return `
+                <div class="glass-soft rounded-xl p-4 opacity-45 flex items-center gap-3">
+                  <span class="w-7 h-7 rounded-lg bg-slate-800 flex items-center justify-center text-xs font-bold text-slate-400">${sIdx + 1}</span>
+                  <span class="text-xs text-slate-400">Önceki adımı tamamlayarak bu adımı aç...</span>
+                </div>
+              `;
+            }
+            return `
+              <div class="glass-soft rounded-xl p-4 border ${isDone ? 'border-emerald-400/40' : 'border-cyan-400/45'} space-y-3">
+                <div class="flex items-start gap-3">
+                  <span class="w-7 h-7 shrink-0 rounded-lg ${isDone ? 'bg-emerald-500/25 text-emerald-300' : 'bg-cyan-500/25 text-cyan-300'} flex items-center justify-center text-xs font-bold">${isDone ? '✓' : sIdx + 1}</span>
+                  <div class="flex-1">
+                    <div class="text-sm font-semibold text-white">${st.prompt}</div>
+                    ${isDone ? `<div class="mt-2 p-2.5 rounded-lg bg-emerald-500/10 border border-emerald-400/30 text-emerald-200 text-xs mono font-semibold">${st.result}</div>` : `
+                      <div class="grid grid-cols-1 gap-2 mt-3">
+                        ${st.options.map((opt, oIdx) => `
+                          <button onclick="checkDerivStep(${d.id}, ${sIdx}, ${oIdx})" class="option-btn text-left px-3.5 py-2.5 rounded-xl bg-slate-900/75 border border-slate-700 text-xs sm:text-sm mono text-slate-200">
+                            ${opt}
+                          </button>
+                        `).join('')}
+                      </div>
+                      <div class="flex items-center gap-3 mt-3">
+                        <button onclick="document.getElementById('dhint_${sIdx}').classList.toggle('hidden')" class="text-xs text-amber-300 hover:underline">💡 İpucu Göster</button>
+                        <button onclick="revealDerivStep(${d.id}, ${sIdx})" class="text-xs text-cyan-300 hover:underline">👁️ Adımı Aç</button>
+                      </div>
+                      <div id="dhint_${sIdx}" class="hidden mt-2 text-xs text-amber-200/90 bg-amber-500/10 border border-amber-400/25 rounded-lg p-2">${st.hint}</div>
+                      <div id="derr_${sIdx}" class="hidden mt-2 text-xs text-red-300 font-semibold">❌ Yanlış dönüşüm! İpucuna bakıp tekrar dene.</div>
+                    `}
+                  </div>
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+
+        <div class="flex justify-between pt-2">
+          <button onclick="selectDeriv(${Math.max(0, activeDerivIdx - 1)})" class="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200" ${activeDerivIdx === 0 ? 'disabled opacity-40' : ''}>← Önceki Türetim</button>
+          <button onclick="selectDeriv(${Math.min(DERIVATIONS.length - 1, activeDerivIdx + 1)})" class="btn-turq px-4 py-2 rounded-xl text-xs font-bold">Sonraki Türetim →</button>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function selectDeriv(idx) {
+  activeDerivIdx = idx;
+  renderDerivations(document.getElementById('mainContent'));
+}
+
+function checkDerivStep(derivId, stepIdx, chosenIdx) {
+  const d = DERIVATIONS.find(x => x.id === derivId);
+  if (chosenIdx === d.steps[stepIdx].correct) {
+    derivStepState[derivId] = stepIdx + 1;
+    addXP(15, true);
+    if (stepIdx + 1 >= d.steps.length) {
+      state.derivDone[derivId] = true;
+      saveState();
+      showToast('🎉 Türetim tamamlandı! (+15 XP)');
+    }
+    renderDerivations(document.getElementById('mainContent'));
+  } else {
+    addXP(0, false);
+    const err = document.getElementById(`derr_${stepIdx}`);
+    if (err) err.classList.remove('hidden');
+  }
+}
+
+function revealDerivStep(derivId, stepIdx) {
+  const d = DERIVATIONS.find(x => x.id === derivId);
+  derivStepState[derivId] = stepIdx + 1;
+  if (stepIdx + 1 >= d.steps.length) {
+    state.derivDone[derivId] = true;
+    saveState();
+  }
+  renderDerivations(document.getElementById('mainContent'));
+}
+
+/* ============================================================================
+   7. SECTION 2: DECISION PLAYBOOK & STEP-ORDERING SEQUENCE BUILDER
+   ============================================================================ */
+let playbookTab = 'matrix';
+let playbookFilter = 'all';
+let activeSeqIdx = 0;
+let seqBuilt = [];
+let seqPool = [];
+
+function initSeqPool() {
+  const s = SEQUENCES[activeSeqIdx];
+  seqBuilt = [];
+  seqPool = s.steps.map((txt, idx) => ({ txt, idx })).sort(() => Math.random() - 0.5);
+}
+
+function renderPlaybook(el) {
+  el.innerHTML = `
+    <div class="space-y-5">
+      <div class="flex gap-2">
+        <button onclick="playbookTab='matrix'; renderPlaybook(document.getElementById('mainContent'))" class="tab-btn px-4 py-2 rounded-xl text-xs font-bold border border-slate-700 text-slate-300 ${playbookTab === 'matrix' ? 'active' : ''}">🗺️ Karar Matrisi (Ne Sorarsa Ne Yap?)</button>
+        <button onclick="playbookTab='seq'; initSeqPool(); renderPlaybook(document.getElementById('mainContent'))" class="tab-btn px-4 py-2 rounded-xl text-xs font-bold border border-slate-700 text-slate-300 ${playbookTab === 'seq' ? 'active' : ''}">🔢 Adımları Doğru Sıraya Diz (${Object.keys(state.seqDone).length}/${SEQUENCES.length})</button>
+      </div>
+      <div id="playbookBody"></div>
+    </div>
+  `;
+  const body = document.getElementById('playbookBody');
+  if (playbookTab === 'matrix') {
+    const filtered = playbookFilter === 'all' ? PLAYBOOK_CARDS : PLAYBOOK_CARDS.filter(c => c.cat === playbookFilter);
+    body.innerHTML = `
+      <div class="flex gap-2 mb-4">
+        ${[['all','Tümü'],['open','Açık Kanal'],['lab','Lab & Birimler']].map(([k,v]) => `
+          <button onclick="playbookFilter='${k}'; renderPlaybook(document.getElementById('mainContent'))" class="px-3 py-1 rounded-lg text-xs font-semibold border ${playbookFilter===k ? 'bg-cyan-500/20 border-cyan-400 text-cyan-200' : 'border-slate-700 text-slate-400'}">${v}</button>
+        `).join('')}
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        ${filtered.map(c => `
+          <div class="glass rounded-2xl p-5 space-y-3">
+            <h3 class="font-bold text-sm text-cyan-300">${c.title}</h3>
+            <div class="text-xs"><span class="text-slate-400 font-semibold">Ne Verilir:</span> <span class="text-slate-200">${c.given}</span></div>
+            <div class="text-xs"><span class="text-emerald-400 font-semibold">İlk Hamle:</span> <span class="text-slate-200">${c.firstMove}</span></div>
+            <div class="text-xs p-2.5 rounded-xl bg-amber-500/10 border border-amber-400/25 text-amber-200">⚠️ <strong>Tuzak:</strong> ${c.trap}</div>
+            <div class="text-xs mono p-2 rounded-lg bg-slate-950/70 border border-cyan-400/20 text-cyan-200">${c.formula}</div>
+          </div>
+        `).join('')}
+      </div>
+    `;
+  } else {
+    if (!seqPool.length && !seqBuilt.length) initSeqPool();
+    const s = SEQUENCES[activeSeqIdx];
+    const done = seqBuilt.length === s.steps.length;
+    body.innerHTML = `
+      <div class="flex flex-wrap gap-2 mb-4">
+        ${SEQUENCES.map((item, i) => `
+          <button onclick="activeSeqIdx=${i}; initSeqPool(); renderPlaybook(document.getElementById('mainContent'))" class="px-3 py-1.5 rounded-xl text-xs font-semibold border ${i===activeSeqIdx ? 'bg-cyan-500/25 border-cyan-400 text-cyan-200' : state.seqDone[item.id] ? 'bg-emerald-500/15 border-emerald-400/40 text-emerald-300' : 'border-slate-700 text-slate-300'}">
+            ${state.seqDone[item.id] ? '✓ ' : ''}Algoritma ${i + 1}
+          </button>
+        `).join('')}
+      </div>
+      <div class="glass rounded-2xl p-6 space-y-4">
+        <div class="flex items-center justify-between gap-2">
+          <h3 class="font-bold text-base text-white">${s.title}</h3>
+          <button onclick="initSeqPool(); renderPlaybook(document.getElementById('mainContent'))" class="text-xs text-cyan-300 hover:underline">↻ Karıştır</button>
+        </div>
+
+        <!-- Built Sequence -->
+        <div class="space-y-2">
+          <div class="text-xs font-semibold text-emerald-400">Oluşturduğun Çözüm Sırası (${seqBuilt.length}/${s.steps.length}):</div>
+          ${seqBuilt.length === 0 ? '<div class="text-xs text-slate-500 italic p-3 rounded-xl border border-dashed border-slate-700">Aşağıdaki karışık adımlardan 1. adımı seçerek başla...</div>' : seqBuilt.map((st, i) => `
+            <div class="p-3 rounded-xl bg-emerald-500/15 border border-emerald-400/40 text-xs text-emerald-100 flex items-center gap-2.5">
+              <span class="w-6 h-6 shrink-0 rounded-lg bg-emerald-500/30 flex items-center justify-center font-bold">${i + 1}</span>
+              <span>${st.txt}</span>
+            </div>
+          `).join('')}
+        </div>
+
+        ${done ? `
+          <div class="p-4 rounded-xl bg-emerald-500/20 border border-emerald-400/40 text-sm font-bold text-emerald-200">
+            🎉 Mükemmel! Tüm çözüm adımlarını hatasız sıraya dizdin!
+          </div>
+        ` : `
+          <div class="space-y-2 pt-2">
+            <div class="text-xs font-semibold text-cyan-300">Sıradaki (${seqBuilt.length + 1}.) Adımı Seç:</div>
+            <div id="seqErr" class="hidden text-xs text-red-300 font-semibold">❌ Bu adım şu an için erken! Bir önceki adımda neye ihtiyacın olduğunu düşün.</div>
+            ${seqPool.map((item, pIdx) => `
+              <button onclick="pickSeqStep(${pIdx})" class="option-btn w-full text-left p-3 rounded-xl bg-slate-900/75 border border-slate-700 text-xs sm:text-sm text-slate-200">
+                ${item.txt}
+              </button>
+            `).join('')}
+          </div>
+        `}
+      </div>
+    `;
+  }
+}
+
+function pickSeqStep(poolIdx) {
+  const s = SEQUENCES[activeSeqIdx];
+  const expectedIdx = seqBuilt.length;
+  const chosen = seqPool[poolIdx];
+  if (chosen.idx === expectedIdx) {
+    seqBuilt.push(chosen);
+    seqPool.splice(poolIdx, 1);
+    addXP(10, true);
+    if (seqBuilt.length === s.steps.length) {
+      state.seqDone[s.id] = true;
+      saveState();
+      showToast('🎉 Algoritma tamamlandı! (+10 XP)');
+    }
+    renderPlaybook(document.getElementById('mainContent'));
+  } else {
+    addXP(0, false);
+    const err = document.getElementById('seqErr');
+    if (err) err.classList.remove('hidden');
+  }
+}
+
+/* ============================================================================
+   8. SECTION 3: ACTIVE MEMORY ARENA (20 BLANKS + 24 BRUTAL T/F)
+   ============================================================================ */
+let memTab = 'blanks';
+
+function renderMemoryArena(el) {
+  const blankCount = Object.keys(state.blankDone).length;
+  const tfCount = Object.values(state.tfDone).filter(Boolean).length;
+  el.innerHTML = `
+    <div class="space-y-5">
+      <div class="flex flex-wrap gap-2">
+        <button onclick="memTab='blanks'; renderMemoryArena(document.getElementById('mainContent'))" class="tab-btn px-4 py-2 rounded-xl text-xs font-bold border border-slate-700 text-slate-300 ${memTab==='blanks'?'active':''}">✍️ Yazma & Boşluk Doldurma (${blankCount}/${BLANKS.length})</button>
+        <button onclick="memTab='tf'; renderMemoryArena(document.getElementById('mainContent'))" class="tab-btn px-4 py-2 rounded-xl text-xs font-bold border border-slate-700 text-slate-300 ${memTab==='tf'?'active':''}">⚡ Tuzaklı Doğru / Yanlış Blitz (${tfCount}/${TF_QUESTIONS.length})</button>
+      </div>
+      <div id="memBody"></div>
+    </div>
+  `;
+  const body = document.getElementById('memBody');
+  if (memTab === 'blanks') {
+    body.innerHTML = `
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        ${BLANKS.map(b => {
+          const done = state.blankDone[b.id];
+          return `
+            <div class="glass rounded-2xl p-4 space-y-2.5 border ${done ? 'border-emerald-400/45' : 'border-cyan-400/20'}">
+              <div class="flex items-start justify-between gap-2">
+                <span class="text-xs font-bold text-cyan-300 mono">#${b.id}</span>
+                ${done ? '<span class="text-xs font-bold text-emerald-400">✓ Doğru</span>' : ''}
+              </div>
+              <div class="text-sm font-medium text-white">${b.q}</div>
+              <div class="flex gap-2">
+                <input id="binp_${b.id}" type="text" placeholder="Cevabını yaz..." value="${done ? b.display : ''}" ${done ? 'disabled' : ''} onkeydown="if(event.key==='Enter') checkBlank(${b.id})" class="flex-1 px-3 py-2 rounded-xl bg-slate-950/80 border border-slate-700 focus:border-cyan-400 outline-none text-xs mono text-cyan-100" />
+                ${done ? '' : `<button onclick="checkBlank(${b.id})" class="btn-turq px-3.5 py-2 rounded-xl text-xs font-bold">Kontrol</button>`}
+              </div>
+              <div class="flex items-center justify-between text-[11px]">
+                <button onclick="document.getElementById('bhint_${b.id}').classList.toggle('hidden')" class="text-amber-300 hover:underline">💡 İpucu</button>
+                <button onclick="revealBlank(${b.id})" class="text-slate-400 hover:text-cyan-300">Cevabı Gör</button>
+              </div>
+              <div id="bhint_${b.id}" class="hidden text-xs text-amber-200 bg-amber-500/10 p-2 rounded-lg">${b.hint}</div>
+              <div id="bfb_${b.id}" class="hidden text-xs font-semibold"></div>
+            </div>
+          `;
+        }).join('')}
+      </div>
+    `;
+  } else {
+    body.innerHTML = `
+      <div class="space-y-3">
+        ${TF_QUESTIONS.map(t => {
+          const res = state.tfDone[t.id];
+          const answered = res !== undefined;
+          return `
+            <div class="glass rounded-2xl p-4 space-y-3 border ${answered ? (res ? 'border-emerald-400/45' : 'border-red-400/45') : 'border-cyan-400/20'}">
+              <div class="flex items-start gap-3">
+                <span class="px-2 py-0.5 rounded-lg text-xs font-bold mono bg-slate-800 text-cyan-300">T/F #${t.id}</span>
+                <p class="text-sm font-medium text-white flex-1">${t.s}</p>
+              </div>
+              <div class="flex gap-2">
+                <button onclick="answerTF(${t.id}, true)" class="flex-1 py-2 rounded-xl text-xs font-bold border transition ${answered && t.ans === true ? 'bg-emerald-500/25 border-emerald-400 text-emerald-200' : 'bg-slate-900/70 border-slate-700 hover:border-cyan-400 text-slate-200'}">DOĞRU</button>
+                <button onclick="answerTF(${t.id}, false)" class="flex-1 py-2 rounded-xl text-xs font-bold border transition ${answered && t.ans === false ? 'bg-emerald-500/25 border-emerald-400 text-emerald-200' : 'bg-slate-900/70 border-slate-700 hover:border-cyan-400 text-slate-200'}">YANLIŞ</button>
+              </div>
+              ${answered ? `<div class="text-xs p-2.5 rounded-xl ${res ? 'bg-emerald-500/10 text-emerald-200 border border-emerald-400/30' : 'bg-red-500/10 text-red-200 border border-red-400/30'}">${t.exp}</div>` : ''}
+            </div>
+          `;
+        }).join('')}
+      </div>
+    `;
+  }
+}
+
+function normStr(s) {
+  return String(s).toLowerCase().trim().replace(/\s+/g, ' ').replace(',', '.');
+}
+
+function checkBlank(id) {
+  const b = BLANKS.find(x => x.id === id);
+  const val = normStr(document.getElementById(`binp_${id}`).value);
+  const fb = document.getElementById(`bfb_${id}`);
+  fb.classList.remove('hidden');
+  const ok = b.answers.some(a => normStr(a) === val || normStr(a).replace(/\s/g,'') === val.replace(/\s/g,''));
+  if (ok) {
+    state.blankDone[id] = true;
+    addXP(10, true);
+    renderMemoryArena(document.getElementById('mainContent'));
+  } else {
+    addXP(0, false);
+    fb.className = 'text-xs font-semibold text-red-300';
+    fb.textContent = '❌ Tam tutmadı, ipucuna bakıp tekrar dene!';
+  }
+}
+
+function revealBlank(id) {
+  const b = BLANKS.find(x => x.id === id);
+  const fb = document.getElementById(`bfb_${id}`);
+  fb.classList.remove('hidden');
+  fb.className = 'text-xs font-semibold text-cyan-300 mono';
+  fb.textContent = 'Doğru cevap: ' + b.display;
+}
+
+function answerTF(id, chosen) {
+  const t = TF_QUESTIONS.find(x => x.id === id);
+  const isRight = chosen === t.ans;
+  state.tfDone[id] = isRight;
+  if (isRight) {
+    removeFromWrongBank('tf', id);
+    addXP(10, true);
+  } else {
+    addToWrongBank('tf', id);
+    addXP(0, false);
+  }
+  renderMemoryArena(document.getElementById('mainContent'));
+}
+
+/* ============================================================================
+   9. SECTION 4: PS-3 SIMULATOR + DAXI ANS + LIVE y-E CANVAS LAB
+   ============================================================================ */
+let ps3Tab = 'sim';
+let activePS3Idx = 0;
+let ps3StepUnlocked = {};
+let daxiPreset = { E: 2.95, q: 6 };
+let daxiHistory = [];
+let labMode = 'hump'; // 'hump' or 'contract'
+let labHumpE = 0.25;
+let labWidthB1 = 8.0;
+
+function renderPS3Lab(el) {
+  el.innerHTML = `
+    <div class="space-y-5">
+      <div class="flex flex-wrap gap-2">
+        <button onclick="ps3Tab='sim'; renderPS3Lab(document.getElementById('mainContent'))" class="tab-btn px-4 py-2 rounded-xl text-xs font-bold border border-slate-700 text-slate-300 ${ps3Tab==='sim'?'active':''}">📝 PS-3 Rehberli Çözüm (6 Soru)</button>
+        <button onclick="ps3Tab='daxi'; renderPS3Lab(document.getElementById('mainContent'))" class="tab-btn px-4 py-2 rounded-xl text-xs font-bold border border-slate-700 text-slate-300 ${ps3Tab==='daxi'?'active':''}">🧮 Daxi Ans Kübik Çözücü</button>
+        <button onclick="ps3Tab='canvas'; renderPS3Lab(document.getElementById('mainContent'))" class="tab-btn px-4 py-2 rounded-xl text-xs font-bold border border-slate-700 text-slate-300 ${ps3Tab==='canvas'?'active':''}">📊 Canlı y–E & Tümsek/Daralma Lab</button>
+      </div>
+      <div id="ps3Body"></div>
+    </div>
+  `;
+  const body = document.getElementById('ps3Body');
+  if (ps3Tab === 'sim') renderPS3Sim(body);
+  else if (ps3Tab === 'daxi') renderDaxiSim(body);
+  else renderLiveCanvasLab(body);
+}
+
+function renderPS3Sim(body) {
+  const p = PS3_PROBLEMS[activePS3Idx];
+  const unlocked = ps3StepUnlocked[p.id] || 0;
+  body.innerHTML = `
+    <div class="flex flex-wrap gap-2 mb-4">
+      ${PS3_PROBLEMS.map((item, idx) => `
+        <button onclick="activePS3Idx=${idx}; renderPS3Lab(document.getElementById('mainContent'))" class="px-3 py-1.5 rounded-xl text-xs font-semibold border ${idx===activePS3Idx ? 'bg-cyan-500/25 border-cyan-400 text-cyan-200' : state.ps3Done[item.id] ? 'bg-emerald-500/15 border-emerald-400/40 text-emerald-300' : 'border-slate-700 text-slate-300'}">
+          ${state.ps3Done[item.id] ? '✓ ' : ''}PS-3 #${idx + 1}
+        </button>
+      `).join('')}
+    </div>
+    <div class="glass rounded-2xl p-6 space-y-4">
+      <div class="border-b border-cyan-400/15 pb-3">
+        <h3 class="font-extrabold text-lg text-white">${p.title}</h3>
+        <p class="text-xs text-cyan-200/90 mono mt-1">${p.desc}</p>
+      </div>
+      <div class="space-y-3">
+        ${p.steps.map((st, sIdx) => {
+          const isDone = sIdx < unlocked || state.ps3Done[p.id];
+          const isCurr = sIdx === unlocked && !state.ps3Done[p.id];
+          if (!isDone && !isCurr) {
+            return `<div class="glass-soft rounded-xl p-3 opacity-40 text-xs text-slate-400">Adım ${sIdx + 1} kilitli...</div>`;
+          }
+          return `
+            <div class="glass-soft rounded-xl p-4 border ${isDone ? 'border-emerald-400/40' : 'border-cyan-400/45'} space-y-2.5">
+              <div class="text-sm font-semibold text-white">Adım ${sIdx + 1}: ${st.prompt}</div>
+              ${isDone ? `<div class="text-xs mono text-emerald-300 bg-emerald-500/10 p-2 rounded-lg border border-emerald-400/25">✓ ${st.sol}</div>` : (
+                st.type === 'num' ? `
+                  <div class="flex gap-2">
+                    <input id="ps3inp_${sIdx}" type="text" placeholder="Sayısal değer (${st.unit || 'birimsiz'})" onkeydown="if(event.key==='Enter') checkPS3Num('${p.id}', ${sIdx})" class="flex-1 px-3 py-2 rounded-xl bg-slate-950/80 border border-slate-700 text-xs mono text-cyan-100" />
+                    <button onclick="checkPS3Num('${p.id}', ${sIdx})" class="btn-turq px-4 py-2 rounded-xl text-xs font-bold">Kontrol</button>
+                    <button onclick="unlockPS3('${p.id}', ${sIdx})" class="px-3 py-2 rounded-xl text-xs bg-slate-800 text-slate-300">Aç</button>
+                  </div>
+                  <div id="ps3err_${sIdx}" class="hidden text-xs text-red-300 font-semibold">❌ Değer tolerans (±%3) dışında, tekrar hesapla!</div>
+                ` : `
+                  <div class="grid grid-cols-1 gap-2">
+                    ${st.options.map((o, oIdx) => `<button onclick="checkPS3Choice('${p.id}', ${sIdx}, ${oIdx})" class="option-btn text-left px-3 py-2 rounded-xl bg-slate-900/75 border border-slate-700 text-xs text-slate-200">${o}</button>`).join('')}
+                  </div>
+                  <div id="ps3err_${sIdx}" class="hidden text-xs text-red-300 font-semibold">❌ Yanlış seçim, tekrar dene!</div>
+                `
+              )}
+            </div>
+          `;
+        }).join('')}
+      </div>
+    </div>
+  `;
+}
+
+function checkPS3Num(pid, sIdx) {
+  const p = PS3_PROBLEMS.find(x => x.id === pid);
+  const st = p.steps[sIdx];
+  const raw = document.getElementById(`ps3inp_${sIdx}`).value.replace(',', '.');
+  const val = parseFloat(raw);
+  if (!isNaN(val) && Math.abs(val - st.ans) <= Math.max(st.tol, Math.abs(st.ans) * 0.03)) {
+    addXP(15, true);
+    unlockPS3(pid, sIdx);
+  } else {
+    addXP(0, false);
+    document.getElementById(`ps3err_${sIdx}`).classList.remove('hidden');
+  }
+}
+
+function checkPS3Choice(pid, sIdx, chosen) {
+  const p = PS3_PROBLEMS.find(x => x.id === pid);
+  if (chosen === p.steps[sIdx].correct) {
+    addXP(15, true);
+    unlockPS3(pid, sIdx);
+  } else {
+    addXP(0, false);
+    document.getElementById(`ps3err_${sIdx}`).classList.remove('hidden');
+  }
+}
+
+function unlockPS3(pid, sIdx) {
+  const p = PS3_PROBLEMS.find(x => x.id === pid);
+  ps3StepUnlocked[pid] = sIdx + 1;
+  if (sIdx + 1 >= p.steps.length) {
+    state.ps3Done[pid] = true;
+    saveState();
+    showToast('🎉 PS-3 problemi tamamlandı!');
+  }
+  renderPS3Lab(document.getElementById('mainContent'));
+}
+
+/* --- TAB B: DAXI ANS CUBIC SOLVER --- */
+function solveCubicRoots(E, q) {
+  const k = (q * q) / (2 * 9.81);
+  // y^3 - E y^2 + k = 0
+  const f = y => y * y * y - E * y * y + k;
+  const df = y => 3 * y * y - 2 * E * y;
+  const yc = Math.pow((q * q) / 9.81, 1 / 3);
+  const newton = x0 => {
+    let x = x0;
+    for (let i = 0; i < 40; i++) x = x - f(x) / df(x);
+    return x;
+  };
+  const neg = newton(-1.0);
+  if (E < 1.5 * yc) return { yc, Emin: 1.5 * yc, choking: true, neg };
+  const sup = newton(yc * 0.5);
+  const sub = newton(E);
+  return { yc, Emin: 1.5 * yc, choking: false, neg, sup, sub, k };
+}
+
+function renderDaxiSim(body) {
+  const { E, q } = daxiPreset;
+  const k = (q * q) / (2 * 9.81);
+  const roots = solveCubicRoots(E, q);
+  body.innerHTML = `
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+      <div class="glass rounded-2xl p-6 space-y-4">
+        <h3 class="font-extrabold text-lg text-cyan-300">🧮 Daxi <span class="mono">Ans</span> Yöntemi Simülatörü</h3>
+        <p class="text-xs text-slate-300">Sınavda kübik denklemi (<span class="mono text-cyan-200">E = y + q²/(2g y²)</span>) formül ezberlemeden 10 saniyede çöz: <span class="mono text-emerald-300">y = E - (q²/2g) ÷ Ans²</span></p>
+        <div class="flex flex-wrap gap-2">
+          <button onclick="setDaxi(2.95, 6)" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-cyan-500/20 border border-cyan-400/40 text-cyan-200">PS-3 Q3a (E=2.95, q=6)</button>
+          <button onclick="setDaxi(3.31, 6)" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-amber-500/20 border border-amber-400/40 text-amber-200">PS-3 Q3c (E=3.31, q=6)</button>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="text-xs text-slate-400">Özgül Enerji E (m)</label>
+            <input id="daxiE" type="number" step="0.01" value="${E}" onchange="setDaxi(parseFloat(this.value)||2.95, daxiPreset.q)" class="w-full mt-1 px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-sm mono text-cyan-200" />
+          </div>
+          <div>
+            <label class="text-xs text-slate-400">Birim Debi q (m²/s)</label>
+            <input id="daxiQ" type="number" step="0.1" value="${q}" onchange="setDaxi(daxiPreset.E, parseFloat(this.value)||6)" class="w-full mt-1 px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-sm mono text-cyan-200" />
+          </div>
+        </div>
+
+        <!-- Virtual Calculator Screen -->
+        <div class="rounded-2xl bg-slate-950 border-2 border-cyan-500/35 p-4 space-y-3">
+          <div class="flex justify-between text-[11px] text-slate-400 mono">
+            <span>DAXI SCIENTIFIC</span>
+            <span>k = q²/(2g) = ${k.toFixed(3)}</span>
+          </div>
+          <div class="bg-[#0a1f1c] border border-emerald-500/30 rounded-xl p-3 mono text-right">
+            <div class="text-xs text-emerald-400/75">${daxiHistory.length === 0 ? 'Önce Adım 1’e bas' : `${E} - ${k.toFixed(3)} ÷ Ans²`}</div>
+            <div class="text-2xl font-bold text-emerald-300 mt-1">${daxiHistory.length ? daxiHistory[daxiHistory.length - 1].toFixed(4) : '0.0000'}</div>
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <button onclick="daxiInit()" class="py-2.5 px-3 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-700 border border-slate-600 text-white">Adım 1: ${E} [=] (Ans’a Kaydet)</button>
+            <button onclick="daxiIter()" class="btn-turq py-2.5 px-3 rounded-xl text-xs font-bold" ${daxiHistory.length === 0 || roots.choking ? 'disabled opacity-40' : ''}>Adım 2: [=] Bas (İterasyon)</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="glass rounded-2xl p-6 space-y-4">
+        <h3 class="font-bold text-base text-white">İterasyon Geçmişi & 3 Kübik Kök Analizi</h3>
+        ${roots.choking ? `
+          <div class="p-3 rounded-xl bg-red-500/20 border border-red-400/40 text-xs text-red-200 font-semibold">
+            ⚠️ BOĞULMA! E (${E}) < E_min (${roots.Emin.toFixed(2)} m) olduğu için pozitif gerçek kök yoktur!
+          </div>
+        ` : `
+          <div class="grid grid-cols-3 gap-2 text-center text-xs">
+            <div class="glass-soft rounded-xl p-2.5 border border-red-400/30">
+              <div class="text-slate-400">1. Negatif</div>
+              <div class="mono font-bold text-red-300">${roots.neg.toFixed(3)} m</div>
+              <div class="text-[10px] text-slate-500">Fizik dışı</div>
+            </div>
+            <div class="glass-soft rounded-xl p-2.5 border border-amber-400/30">
+              <div class="text-slate-400">2. Supercritical</div>
+              <div class="mono font-bold text-amber-300">${roots.sup.toFixed(3)} m</div>
+              <div class="text-[10px] text-slate-500">y < y_c (${roots.yc.toFixed(2)})</div>
+            </div>
+            <div class="glass-soft rounded-xl p-2.5 border border-emerald-400/40">
+              <div class="text-slate-400">3. Subcritical ✓</div>
+              <div class="mono font-bold text-emerald-300">${roots.sub.toFixed(3)} m</div>
+              <div class="text-[10px] text-emerald-400">Ans hedefi!</div>
+            </div>
+          </div>
+        `}
+        <div class="space-y-1.5 max-h-56 overflow-y-auto">
+          ${daxiHistory.length === 0 ? '<div class="text-xs text-slate-500 italic">Adım 1’e bastıktan sonra her [=] basışında yakınsamayı burada göreceksin.</div>' : daxiHistory.map((v, i) => `
+            <div class="flex justify-between px-3 py-1.5 rounded-lg bg-slate-900/70 text-xs mono">
+              <span class="text-slate-400">${i === 0 ? 'Başlangıç (Ans)' : i + '. [=] Basışı'}</span>
+              <span class="text-cyan-300 font-bold">${v.toFixed(4)} m</span>
+            </div>
+          `).join('')}
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function setDaxi(E, q) {
+  daxiPreset = { E, q };
+  daxiHistory = [];
+  renderPS3Lab(document.getElementById('mainContent'));
+}
+function daxiInit() {
+  daxiHistory = [daxiPreset.E];
+  renderPS3Lab(document.getElementById('mainContent'));
+}
+function daxiIter() {
+  if (!daxiHistory.length) return;
+  const ans = daxiHistory[daxiHistory.length - 1];
+  const k = (daxiPreset.q * daxiPreset.q) / (2 * 9.81);
+  const next = daxiPreset.E - k / (ans * ans);
+  daxiHistory.push(next);
+  renderPS3Lab(document.getElementById('mainContent'));
+}
+
+/* --- TAB C: LIVE y-E & HUMP / CONTRACTION CANVAS LAB --- */
+function renderLiveCanvasLab(body) {
+  const E0 = 3.204, y0 = 3.0, q0 = 6.0, yc0 = 1.542, Emin0 = 2.314, emax = 0.89;
+  const B0 = 10, Q0 = 60, Bmin = 6.16;
+
+  let statusHTML = '';
+  if (labMode === 'hump') {
+    const choking = labHumpE > emax;
+    const E1 = choking ? Emin0 : E0 - labHumpE;
+    const y1 = choking ? yc0 : solveCubicRoots(E1, q0).sub;
+    const E0p = choking ? Emin0 + labHumpE : E0;
+    const y0p = choking ? solveCubicRoots(E0p, q0).sub : y0;
+    const wsDrop = (y0 - (labHumpE + y1)) * 100;
+    statusHTML = choking
+      ? `<span class="text-red-300 font-bold">🚨 CHOKING (BOĞULMA)!</span> e = ${labHumpE.toFixed(2)} m > e_max (0.89 m). Tepede y₁ = y_c = 1.54 m; Memba derinliği y₀′ = <strong>${y0p.toFixed(2)} m</strong>’ye yükseldi!`
+      : `<span class="text-emerald-300 font-bold">✓ Boğulma Yok:</span> E₁ = ${E1.toFixed(2)} m, Tepede y₁ = <strong>${y1.toFixed(2)} m</strong>, Su yüzeyi <strong>${wsDrop.toFixed(1)} cm aşağı çöktü</strong>!`;
+  } else {
+    const choking = labWidthB1 < Bmin;
+    const q1 = Q0 / labWidthB1;
+    const yc1 = Math.pow((q1 * q1) / 9.81, 1 / 3);
+    const Emin1 = 1.5 * yc1;
+    const y1 = choking ? yc1 : solveCubicRoots(E0, q1).sub;
+    const y0p = choking ? solveCubicRoots(Emin1, q0).sub : y0;
+    statusHTML = choking
+      ? `<span class="text-red-300 font-bold">🚨 CHOKING (BOĞULMA)!</span> B₁ = ${labWidthB1.toFixed(2)} m < B_min (6.16 m). E_min,1 = ${Emin1.toFixed(2)} m > 3.20 m ⇒ Memba derinliği y₀′ = <strong>${y0p.toFixed(2)} m</strong>’ye yükseldi!`
+      : `<span class="text-emerald-300 font-bold">✓ Boğulma Yok:</span> q₁ = ${q1.toFixed(2)} m²/s, E sabit (3.20 m), Boğazda derinlik y₁ = <strong>${y1.toFixed(2)} m</strong> (su yüzeyi alçaldı).`;
+  }
+
+  body.innerHTML = `
+    <div class="glass rounded-2xl p-5 space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div class="flex gap-2">
+          <button onclick="labMode='hump'; renderPS3Lab(document.getElementById('mainContent'))" class="px-3.5 py-1.5 rounded-xl text-xs font-bold border ${labMode==='hump'?'bg-cyan-500/25 border-cyan-400 text-cyan-200':'border-slate-700 text-slate-300'}">⛰️ Tümsek (PS-3 Q3)</button>
+          <button onclick="labMode='contract'; renderPS3Lab(document.getElementById('mainContent'))" class="px-3.5 py-1.5 rounded-xl text-xs font-bold border ${labMode==='contract'?'bg-cyan-500/25 border-cyan-400 text-cyan-200':'border-slate-700 text-slate-300'}">↔️ Daralma (PS-3 Q4)</button>
+        </div>
+        <div class="flex items-center gap-3 flex-1 max-w-md">
+          ${labMode === 'hump' ? `
+            <span class="text-xs mono text-cyan-300 shrink-0">e = ${labHumpE.toFixed(2)} m</span>
+            <input type="range" min="0" max="1.25" step="0.01" value="${labHumpE}" oninput="labHumpE=parseFloat(this.value); renderPS3Lab(document.getElementById('mainContent'))" class="w-full accent-cyan-400" />
+          ` : `
+            <span class="text-xs mono text-cyan-300 shrink-0">B₁ = ${labWidthB1.toFixed(2)} m</span>
+            <input type="range" min="5.0" max="10.0" step="0.05" value="${labWidthB1}" oninput="labWidthB1=parseFloat(this.value); renderPS3Lab(document.getElementById('mainContent'))" class="w-full accent-cyan-400" />
+          `}
+        </div>
+      </div>
+
+      <div class="p-3 rounded-xl bg-slate-950/75 border border-cyan-400/25 text-xs">${statusHTML}</div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <div class="glass-soft rounded-xl p-3">
+          <div class="text-xs font-bold text-cyan-300 mb-2">1) Özgül Enerji Eğrisi (y – E)</div>
+          <canvas id="yeCanvas" class="w-full h-64 rounded-lg bg-[#040C1A]"></canvas>
+        </div>
+        <div class="glass-soft rounded-xl p-3">
+          <div class="text-xs font-bold text-cyan-300 mb-2">2) Kanal Yandan Görünüş (EGL & Su Yüzeyi)</div>
+          <canvas id="sideCanvas" class="w-full h-64 rounded-lg bg-[#040C1A]"></canvas>
+        </div>
+      </div>
+    </div>
+  `;
+  drawLiveLabCanvases();
+}
+
+function drawLiveLabCanvases() {
+  const c1 = document.getElementById('yeCanvas');
+  const c2 = document.getElementById('sideCanvas');
+  if (!c1 || !c2) return;
+  c1.width = c1.clientWidth; c1.height = c1.clientHeight;
+  c2.width = c2.clientWidth; c2.height = c2.clientHeight;
+
+  const ctx1 = c1.getContext('2d');
+  const ctx2 = c2.getContext('2d');
+  const W1 = c1.width, H1 = c1.height;
+  const pad = 34;
+  const maxE = 5.0, maxY = 4.5;
+  const mx = E => pad + (E / maxE) * (W1 - pad * 1.4);
+  const my = y => H1 - pad - (y / maxY) * (H1 - pad * 1.4);
+
+  // Axes
+  ctx1.strokeStyle = '#475569'; ctx1.lineWidth = 1;
+  ctx1.beginPath(); ctx1.moveTo(pad, 14); ctx1.lineTo(pad, H1 - pad); ctx1.lineTo(W1 - 14, H1 - pad); ctx1.stroke();
+  ctx1.fillStyle = '#94A3B8'; ctx1.font = '11px JetBrains Mono';
+  ctx1.fillText('y (m)', 6, 18); ctx1.fillText('E (m)', W1 - 44, H1 - 10);
+
+  // 45 deg line E = y
+  ctx1.setLineDash([4, 4]); ctx1.strokeStyle = 'rgba(148,163,184,0.45)';
+  ctx1.beginPath(); ctx1.moveTo(mx(0), my(0)); ctx1.lineTo(mx(4.3), my(4.3)); ctx1.stroke();
+  ctx1.setLineDash([]);
+
+  function plotCurve(q, color) {
+    ctx1.strokeStyle = color; ctx1.lineWidth = 2.2;
+    ctx1.beginPath();
+    let started = false;
+    for (let y = 0.45; y <= 4.3; y += 0.05) {
+      const E = y + (q * q) / (2 * 9.81 * y * y);
+      if (E <= maxE) {
+        if (!started) { ctx1.moveTo(mx(E), my(y)); started = true; }
+        else ctx1.lineTo(mx(E), my(y));
+      }
+    }
+    ctx1.stroke();
+  }
+
+  const E0 = 3.204, y0 = 3.0, q0 = 6.0, yc0 = 1.542, Emin0 = 2.314;
+  plotCurve(q0, '#22D3EE');
+
+  if (labMode === 'hump') {
+    const ch = labHumpE > 0.89;
+    const E1 = ch ? Emin0 : E0 - labHumpE;
+    const y1 = ch ? yc0 : solveCubicRoots(E1, q0).sub;
+    const E0p = ch ? Emin0 + labHumpE : E0;
+    const y0p = ch ? solveCubicRoots(E0p, q0).sub : y0;
+    // Points
+    ctx1.fillStyle = '#38BDF8'; ctx1.beginPath(); ctx1.arc(mx(E0p), my(y0p), 5, 0, Math.PI * 2); ctx1.fill();
+    ctx1.fillStyle = ch ? '#EF4444' : '#10B981'; ctx1.beginPath(); ctx1.arc(mx(E1), my(y1), 6, 0, Math.PI * 2); ctx1.fill();
+    ctx1.fillStyle = '#F1F5F9'; ctx1.fillText('0', mx(E0p) + 7, my(y0p) - 4);
+    ctx1.fillText('1', mx(E1) + 7, my(y1) + 4);
+
+    // Side view
+    const W2 = c2.width, H2 = c2.height;
+    const sy = v => H2 - 24 - (v / 4.5) * (H2 - 44);
+    // Water fill
+    ctx2.fillStyle = 'rgba(34, 211, 238, 0.28)';
+    ctx2.beginPath();
+    ctx2.moveTo(20, sy(0)); ctx2.lineTo(20, sy(y0p));
+    ctx2.lineTo(W2 * 0.35, sy(y0p)); ctx2.lineTo(W2 * 0.5, sy(labHumpE + y1));
+    ctx2.lineTo(W2 * 0.72, sy(labHumpE + y1)); ctx2.lineTo(W2 - 20, sy(y0p));
+    ctx2.lineTo(W2 - 20, sy(0)); ctx2.closePath(); ctx2.fill();
+    // Hump bed
+    ctx2.fillStyle = '#334155';
+    ctx2.beginPath();
+    ctx2.moveTo(20, sy(0)); ctx2.lineTo(W2 * 0.35, sy(0));
+    ctx2.lineTo(W2 * 0.45, sy(labHumpE)); ctx2.lineTo(W2 * 0.72, sy(labHumpE));
+    ctx2.lineTo(W2 * 0.82, sy(0)); ctx2.lineTo(W2 - 20, sy(0));
+    ctx2.lineTo(W2 - 20, H2); ctx2.lineTo(20, H2); ctx2.closePath(); ctx2.fill();
+    // EGL line
+    ctx2.setLineDash([6, 4]); ctx2.strokeStyle = ch ? '#EF4444' : '#F59E0B'; ctx2.lineWidth = 2;
+    ctx2.beginPath(); ctx2.moveTo(20, sy(E0p)); ctx2.lineTo(W2 - 20, sy(E0p)); ctx2.stroke();
+    ctx2.setLineDash([]);
+    ctx2.fillStyle = '#F59E0B'; ctx2.font = '11px JetBrains Mono';
+    ctx2.fillText(`EGL = ${E0p.toFixed(2)} m`, 26, sy(E0p) - 6);
+  } else {
+    const q1 = 60 / labWidthB1;
+    const ch = labWidthB1 < 6.16;
+    const yc1 = Math.pow((q1 * q1) / 9.81, 1 / 3);
+    const Emin1 = 1.5 * yc1;
+    const Ecur = ch ? Emin1 : E0;
+    const y1 = ch ? yc1 : solveCubicRoots(E0, q1).sub;
+    const y0p = ch ? solveCubicRoots(Ecur, q0).sub : y0;
+    plotCurve(q1, ch ? '#EF4444' : '#F59E0B');
+    ctx1.setLineDash([4, 4]); ctx1.strokeStyle = '#10B981';
+    ctx1.beginPath(); ctx1.moveTo(mx(Ecur), my(0)); ctx1.lineTo(mx(Ecur), my(4.2)); ctx1.stroke();
+    ctx1.setLineDash([]);
+    ctx1.fillStyle = '#38BDF8'; ctx1.beginPath(); ctx1.arc(mx(Ecur), my(y0p), 5, 0, Math.PI * 2); ctx1.fill();
+    ctx1.fillStyle = ch ? '#EF4444' : '#10B981'; ctx1.beginPath(); ctx1.arc(mx(Ecur), my(y1), 6, 0, Math.PI * 2); ctx1.fill();
+
+    // Side view for contraction
+    const W2 = c2.width, H2 = c2.height;
+    const sy = v => H2 - 24 - (v / 4.5) * (H2 - 44);
+    ctx2.fillStyle = 'rgba(34, 211, 238, 0.28)';
+    ctx2.beginPath();
+    ctx2.moveTo(20, sy(0)); ctx2.lineTo(20, sy(y0p));
+    ctx2.lineTo(W2 * 0.35, sy(y0p)); ctx2.lineTo(W2 * 0.5, sy(y1));
+    ctx2.lineTo(W2 * 0.72, sy(y1)); ctx2.lineTo(W2 - 20, sy(y0p));
+    ctx2.lineTo(W2 - 20, sy(0)); ctx2.closePath(); ctx2.fill();
+    ctx2.fillStyle = '#334155'; ctx2.fillRect(20, sy(0), W2 - 40, 24);
+    ctx2.setLineDash([6, 4]); ctx2.strokeStyle = ch ? '#EF4444' : '#F59E0B'; ctx2.lineWidth = 2;
+    ctx2.beginPath(); ctx2.moveTo(20, sy(Ecur)); ctx2.lineTo(W2 - 20, sy(Ecur)); ctx2.stroke();
+    ctx2.setLineDash([]);
+    ctx2.fillStyle = '#F59E0B'; ctx2.font = '11px JetBrains Mono';
+    ctx2.fillText(`EGL = ${Ecur.toFixed(2)} m (Düz Taban)`, 26, sy(Ecur) - 6);
+  }
+}
+
+/* ============================================================================
+   10. SECTION 5 (KAHOOT 21) & SECTION 6 (BOSS 32) QUIZ ENGINE
+   ============================================================================ */
+let quizMode = 'study'; // 'study' | 'timed'
+let bossCatFilter = 'Tümü';
+let timerInterval = null;
+let timeLeft = 60;
+let timedIdx = 0;
+
+function stopActiveTimer() {
+  clearInterval(timerInterval);
+  timerInterval = null;
+}
+
+function renderQuizEngine(el, bankType) {
+  stopActiveTimer();
+  const isKahoot = bankType === 'kahoot';
+  const fullBank = isKahoot ? KAHOOT_QUESTIONS : BOSS_QUESTIONS;
+  const doneMap = isKahoot ? state.kahootDone : state.bossDone;
+  const cats = isKahoot ? [] : ['Tümü', 'Lab 1', 'Lab 3', 'Lab 4', 'Lab 5', 'Open Channel BOSS'];
+  const bank = (!isKahoot && bossCatFilter !== 'Tümü') ? fullBank.filter(x => x.cat === bossCatFilter) : fullBank;
+  const solvedCount = Object.values(doneMap).filter(Boolean).length;
+
+  el.innerHTML = `
+    <div class="space-y-5">
+      <div class="glass rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold ${isKahoot ? 'bg-cyan-500/20 text-cyan-300 border border-cyan-400/30' : 'bg-red-500/20 text-red-300 border border-red-400/30'}">
+            ${isKahoot ? '🎯 BİREBİR KAHOOT — AYNEN ÇIKACAKLAR' : '🔥 DÜNYANIN EN ZOR BOSS BANKASI'}
+          </span>
+          <div class="text-xs text-slate-300 mt-1">Doğru Çözülen: <strong class="text-emerald-400 mono">${solvedCount}/${fullBank.length}</strong></div>
+        </div>
+        <div class="flex gap-2">
+          <button onclick="quizMode='study'; renderQuizEngine(document.getElementById('mainContent'), '${bankType}')" class="tab-btn px-3.5 py-2 rounded-xl text-xs font-bold border border-slate-700 text-slate-300 ${quizMode==='study'?'active':''}">📖 Çalışma Modu</button>
+          <button onclick="quizMode='timed'; timedIdx=0; renderQuizEngine(document.getElementById('mainContent'), '${bankType}')" class="tab-btn px-3.5 py-2 rounded-xl text-xs font-bold border border-slate-700 text-slate-300 ${quizMode==='timed'?'active':''}">⏱️ 60sn Sınav Modu</button>
+        </div>
+      </div>
+
+      ${!isKahoot ? `
+        <div class="flex flex-wrap gap-2">
+          ${cats.map(c => `
+            <button onclick="bossCatFilter='${c}'; timedIdx=0; renderQuizEngine(document.getElementById('mainContent'), 'boss')" class="px-3 py-1.5 rounded-xl text-xs font-semibold border ${bossCatFilter===c ? 'bg-cyan-500/25 border-cyan-400 text-cyan-200' : 'border-slate-700 text-slate-300'}">${c}</button>
+          `).join('')}
+        </div>
+      ` : ''}
+
+      <div id="quizBody" class="space-y-4"></div>
+    </div>
+  `;
+
+  const body = document.getElementById('quizBody');
+  if (quizMode === 'study') {
+    body.innerHTML = bank.map((q, idx) => renderQuestionCard(q, idx, bankType, doneMap)).join('');
+  } else {
+    if (timedIdx >= bank.length) timedIdx = 0;
+    const q = bank[timedIdx];
+    timeLeft = 60;
+    body.innerHTML = `
+      <div class="flex items-center justify-between px-4 py-2 rounded-xl bg-amber-500/15 border border-amber-400/35 text-xs font-bold text-amber-200 mono">
+        <span>Soru ${timedIdx + 1} / ${bank.length}</span>
+        <span>⏱️ Kalan Süre: <span id="timerVal">60</span> sn</span>
+      </div>
+      ${renderQuestionCard(q, timedIdx, bankType, doneMap)}
+      <div class="flex justify-between">
+        <button onclick="timedIdx=Math.max(0, timedIdx-1); renderQuizEngine(document.getElementById('mainContent'), '${bankType}')" class="px-4 py-2 rounded-xl text-xs bg-slate-800 text-slate-200">← Önceki</button>
+        <button onclick="timedIdx=(timedIdx+1)%${bank.length}; renderQuizEngine(document.getElementById('mainContent'), '${bankType}')" class="btn-turq px-4 py-2 rounded-xl text-xs font-bold">Sonraki Soru →</button>
+      </div>
+    `;
+    timerInterval = setInterval(() => {
+      timeLeft--;
+      const elT = document.getElementById('timerVal');
+      if (elT) elT.textContent = timeLeft;
+      if (timeLeft <= 0) {
+        stopActiveTimer();
+        showToast('⏱️ Süre doldu!');
+      }
+    }, 1000);
+  }
+}
+
+function renderQuestionCard(q, idx, bankType, doneMap) {
+  const letters = ['A', 'B', 'C', 'D'];
+  const status = doneMap[q.id];
+  const answered = status !== undefined;
+  return `
+    <div id="qcard_${bankType}_${q.id}" class="glass rounded-2xl p-5 space-y-3 border ${answered ? (status ? 'border-emerald-400/45' : 'border-red-400/45') : 'border-cyan-400/20'}">
+      <div class="flex items-center justify-between gap-2 text-xs">
+        <span class="font-bold mono text-cyan-300">#${q.id} ${q.cat ? `· ${q.cat}` : '· Kahoot Orijinal'}</span>
+        <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${bankType==='kahoot' ? 'bg-cyan-500/15 text-cyan-300' : 'bg-red-500/15 text-red-300'}">
+          ${bankType === 'kahoot' ? 'Birebir Quiz' : 'BOSS 🔥'}
+        </span>
+      </div>
+      <div class="text-sm sm:text-base font-semibold text-white leading-snug">${q.q}</div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+        ${q.opts.map((opt, oIdx) => `
+          <button onclick="answerQuiz('${bankType}', ${q.id}, ${oIdx})" class="option-btn text-left px-3.5 py-2.5 rounded-xl text-xs sm:text-sm border ${answered && oIdx === q.ans ? 'bg-emerald-500/20 border-emerald-400 text-emerald-100 font-semibold' : 'bg-slate-900/75 border-slate-700 text-slate-200'}">
+            <span class="mono font-bold text-cyan-300 mr-1.5">${letters[oIdx]})</span> ${opt}
+          </button>
+        `).join('')}
+      </div>
+      ${answered ? `
+        <div class="p-3 rounded-xl text-xs leading-relaxed ${status ? 'bg-emerald-500/10 border border-emerald-400/30 text-emerald-200' : 'bg-red-500/10 border border-red-400/30 text-red-200'}">
+          <strong>${status ? '✅ Doğru!' : '❌ Yanlış!'}</strong> ${q.exp}
+        </div>
+      ` : ''}
+    </div>
+  `;
+}
+
+function answerQuiz(bankType, qid, chosenIdx) {
+  const bank = bankType === 'kahoot' ? KAHOOT_QUESTIONS : BOSS_QUESTIONS;
+  const doneMap = bankType === 'kahoot' ? state.kahootDone : state.bossDone;
+  const q = bank.find(x => x.id === qid);
+  const isRight = chosenIdx === q.ans;
+  doneMap[qid] = isRight;
+  if (isRight) {
+    removeFromWrongBank(bankType, qid);
+    addXP(bankType === 'boss' ? 25 : 15, true);
+  } else {
+    addToWrongBank(bankType, qid);
+    addXP(0, false);
+  }
+  saveState();
+  renderQuizEngine(document.getElementById('mainContent'), bankType);
+}
+
+/* ============================================================================
+   11. UTILITIES: MODAL RESET & SELF-EXPORT FOR GITHUB PAGES
+   ============================================================================ */
+function openResetModal() {
+  document.getElementById('modalTitle').textContent = 'İlerlemeyi Sıfırla';
+  document.getElementById('modalBody').textContent = 'Tüm XP, seri, tamamlanan türetimler ve test sonuçların silinecek. Emin misin?';
+  document.getElementById('modalConfirmBtn').onclick = () => {
+    localStorage.removeItem(STORAGE_KEY);
+    state = JSON.parse(JSON.stringify(DEFAULT_STATE));
+    derivStepState = {};
+    ps3StepUnlocked = {};
+    closeModal();
+    goSection(0);
+    showToast('🔄 Tüm ilerleme sıfırlandı.');
+  };
+  document.getElementById('customModal').classList.remove('hidden');
+}
+
+function closeModal() {
+  document.getElementById('customModal').classList.add('hidden');
+}
+
+function downloadSelfHTML() {
+  const htmlContent = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+  const blob = new Blob([htmlContent], { type: 'text/html;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'index.html';
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+  showToast('⬇️ index.html indirildi! GitHub Pages repona yükleyebilirsin.');
+}
+
+/* ============================================================================
+   12. BOOTSTRAP ON WINDOW LOAD
+   ============================================================================ */
+window.onload = function () {
+  initCanvas();
+  updateHeaderStats();
+  renderNav();
+  goSection(state.activeSection || 0);
+};
+</script>
+</body>
+</html>
